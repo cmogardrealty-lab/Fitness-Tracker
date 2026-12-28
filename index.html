@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bohemian Ledger | Fitness &amp; Rations Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-walnut: #110e0b;
+      --bg-leather: #1d1713;
+      --bg-panel: #231c16;
+      --border-iron: #463b31;
+      --border-gold: #8c6d3f;
+      --gold-bright: #d2ab67;
+      --parchment: #efe3ca;
+      --parchment-muted: #b7a98f;
+      --crimson: #8f2d2a;
+      --crimson-bright: #b83d38;
+      --emerald-muted: #4b7348;
+      --emerald-bright: #7cb077;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-walnut);
+    }
+
+    body {
+      background-color: var(--bg-walnut);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(210, 171, 103, 0.11), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(143, 45, 42, 0.1), transparent 45%),
+        radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.65) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, #130f0c 0%, #191410 50%, #100d0a 100%);
+      color: var(--parchment);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-serif-accent {
+      font-family: 'EB Garamond', Georgia, serif;
+    }
+
+    .num-mono {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Aged Parchment / Wrought Iron Panel with Subtle Gold Corner Accents */
+    .kcd-panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(40, 32, 25, 0.96) 0%, rgba(25, 20, 16, 0.98) 100%);
+      border: 1px solid rgba(140, 109, 63, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(210, 171, 103, 0.16);
+    }
+
+    .kcd-corner::before,
+    .kcd-corner::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: rgba(210, 171, 103, 0.72);
+      pointer-events: none;
+    }
+
+    .kcd-corner::before {
+      top: 5px;
+      left: 5px;
+      border-top: 1.5px solid;
+      border-left: 1.5px solid;
+      border-top-left-radius: 2px;
+    }
+
+    .kcd-corner::after {
+      bottom: 5px;
+      right: 5px;
+      border-bottom: 1.5px solid;
+      border-right: 1.5px solid;
+      border-bottom-right-radius: 2px;
+    }
+
+    .kcd-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(210, 171, 103, 0.55), transparent);
+    }
+
+    .kcd-btn {
+      background: linear-gradient(180deg, #3c3024 0%, #261e17 100%);
+      border: 1px solid rgba(140, 109, 63, 0.85);
+      color: #efe3ca;
+      transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kcd-btn:active {
+      transform: scale(0.98);
+    }
+
+    .kcd-btn:hover {
+      border-color: #d2ab67;
+      box-shadow: 0 0 14px rgba(210, 171, 103, 0.22);
+    }
+
+    .kcd-btn-primary {
+      background: linear-gradient(180deg, #98322e 0%, #631d1b 100%);
+      border: 1px solid #d2ab67;
+      color: #fbf2de;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 220, 160, 0.2);
+      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kcd-btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .kcd-btn-primary:hover {
+      background: linear-gradient(180deg, #ad3a36 0%, #732320 100%);
+      box-shadow: 0 0 16px rgba(184, 61, 56, 0.38);
+    }
+
+    /* 16px+ font-size prevents iOS auto-zoom on focus */
+    .kcd-input {
+      background-color: #14100d;
+      border: 1px solid rgba(140, 109, 63, 0.5);
+      color: #efe3ca;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .kcd-input:focus {
+      outline: none;
+      border-color: #d2ab67;
+      box-shadow: 0 0 0 2px rgba(210, 171, 103, 0.22);
+    }
+
+    .wax-seal {
+      background: radial-gradient(circle at 35% 35%, #c2423d, #6e1c19);
+      border: 2px solid #d2ab67;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      transform: rotate(-7deg);
+    }
+
+    .progress-track {
+      background-color: #120e0b;
+      border: 1px solid rgba(140, 109, 63, 0.38);
+      overflow: hidden;
+    }
+
+    .gold-fill {
+      background: linear-gradient(90deg, #8c6d3f, #e0bd7a);
+    }
+
+    .crimson-fill {
+      background: linear-gradient(90deg, #6e1f1c, #c44640);
+    }
+
+    .emerald-fill {
+      background: linear-gradient(90deg, #355433, #6ca368);
+    }
+
+    /* Mobile Bottom Navigation Safe Area */
+    .bottom-nav {
+      background: rgba(20, 16, 13, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(210, 171, 103, 0.35);
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      position: relative;
+      min-height: 52px;
+      color: #a8997f;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .nav-btn.nav-active {
+      color: #f3dfb7;
+    }
+
+    .nav-btn.nav-active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #d2ab67, transparent);
+      border-radius: 999px;
+    }
+
+    /* Tab & Modal Animations */
+    .tab-pane {
+      animation: tabFadeIn 0.22s ease forwards;
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes questSealPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.015); border-color: #d2ab67; }
+      100% { transform: scale(1); }
+    }
+
+    .quest-completed-pop {
+      animation: questSealPop 0.32s ease;
+    }
+
+    .sheet-enter {
+      animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast-enter {
+      animation: toastPop 0.25s ease forwards;
+    }
+
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Sticky Header Blur */
+    .top-hud {
+      background: rgba(20, 16, 13, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(140, 109, 63, 0.42);
+      padding-top: max(0.6rem, env(safe-area-inset-top));
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-700/40 selection:text-amber-100">
+
+  <!-- Sticky Compact Top HUD -->
+  <header class="top-hud sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-6 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Crest + Level + Title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-lg border border-[#d2ab67]/75 bg-[#15110e] flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-5 h-5 text-[#d2ab67]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/>
+              <path d="M12 7v10"/>
+              <path d="M8.5 11.5L12 8l3.5 3.5"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-1.5">
+              <h1 id="charTitle" class="font-serif-display text-base sm:text-lg font-bold text-[#f6ead0] truncate leading-tight">Peasant</h1>
+              <span class="text-xs font-semibold text-[#d2ab67] num-mono shrink-0">Lv. <span id="charLevel">1</span></span>
+            </div>
+            <!-- Compact Overall XP Bar -->
+            <div class="flex items-center gap-2 mt-1">
+              <div class="progress-track h-1.5 rounded-full w-24 sm:w-36">
+                <div id="overallXpBar" class="gold-fill h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <span class="text-[11px] text-[#b7a98f] num-mono"><span id="totalXpDisplay">0</span> XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Deficit Pill + Settings -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="hudDeficitPill" type="button" class="bg-[#15110e] border border-[#8c6d3f]/55 rounded-full px-3 py-1.5 flex items-center gap-1.5 min-h-[38px]">
+            <span id="hudDeficitDot" class="w-2 h-2 rounded-full bg-[#6ca368]"></span>
+            <span id="hudDeficitText" class="text-xs font-semibold text-[#efe3ca] num-mono">2100 left</span>
+          </button>
+          <button id="openSettingsBtn" type="button" class="kcd-btn rounded-lg w-10 h-10 flex items-center justify-center" aria-label="Campaign Targets">
+            <svg class="w-4 h-4 text-[#d2ab67]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.26 1.3.73 1.77.47.47 1.11.73 1.77.73H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-4 pb-28 md:pb-12">
+
+    <!-- Desktop Tab Bar (Hidden on Mobile, Visible on md+) -->
+    <nav class="hidden md:grid grid-cols-4 gap-2.5 mb-5" aria-label="Desktop Navigation">
+      <button data-tab="quests" class="desktop-tab-btn nav-btn nav-active kcd-panel rounded-xl py-2.5 px-3 font-serif-display text-sm font-bold tracking-wide">Quests</button>
+      <button data-tab="rations" class="desktop-tab-btn nav-btn kcd-panel rounded-xl py-2.5 px-3 font-serif-display text-sm font-bold tracking-wide">Rations</button>
+      <button data-tab="stats" class="desktop-tab-btn nav-btn kcd-panel rounded-xl py-2.5 px-3 font-serif-display text-sm font-bold tracking-wide">Stats</button>
+      <button data-tab="chronicle" class="desktop-tab-btn nav-btn kcd-panel rounded-xl py-2.5 px-3 font-serif-display text-sm font-bold tracking-wide">Chronicle</button>
+    </nav>
+
+    <!-- TAB 1: QUESTS -->
+    <section id="tab-quests" class="tab-pane space-y-4">
+      <div class="kcd-panel kcd-corner rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-[#d2ab67] font-semibold">Bohemian Ledger</p>
+            <h2 class="font-serif-display text-2xl font-bold text-[#f6ead0]">Daily Quest Board</h2>
+            <p class="font-serif-accent italic text-base text-[#b7a98f]">4-month fight-or-flight conditioning to protect Hannah.</p>
+          </div>
+          <div class="text-xs text-[#b7a98f] bg-[#15110e] border border-[#8c6d3f]/40 rounded-lg px-3 py-1.5 self-start sm:self-auto num-mono">
+            Streak: <span id="streakDisplay" class="text-[#d2ab67] font-bold">0</span> days
+          </div>
+        </div>
+
+        <div id="questsList" class="space-y-3"></div>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5">
+          <button id="generateQuestsBtn" type="button" class="kcd-btn-primary w-full rounded-xl py-3.5 px-4 text-sm font-serif-display font-bold tracking-wide min-h-[48px]">
+            Generate New Quests
+          </button>
+          <button id="toggleCustomQuestBtn" type="button" class="kcd-btn w-full rounded-xl py-3.5 px-4 text-sm font-semibold min-h-[48px]">
+            + Add Custom Quest
+          </button>
+        </div>
+
+        <!-- Collapsible Inline Custom Quest Drawer -->
+        <form id="customQuestForm" class="hidden mt-4 pt-4 border-t border-[#8c6d3f]/30 space-y-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Quest Title</label>
+            <input id="customQuestTitle" type="text" required placeholder="e.g. 25 min incline walk before dinner" class="kcd-input w-full rounded-xl px-3.5 py-3" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Attribute</label>
+              <select id="customQuestStat" class="kcd-input w-full rounded-xl px-3 py-3">
+                <option value="Vitality">Vitality</option>
+                <option value="Strength">Strength</option>
+                <option value="Warfare">Warfare</option>
+                <option value="Nourishment">Nourishment</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">XP Reward</label>
+              <input id="customQuestXp" type="number" min="10" max="150" step="5" value="40" class="kcd-input w-full rounded-xl px-3 py-3 num-mono" />
+            </div>
+          </div>
+          <button type="submit" class="kcd-btn-primary w-full rounded-xl py-3 text-sm font-bold min-h-[48px]">Post Quest to Board</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: RATIONS -->
+    <section id="tab-rations" class="hidden tab-pane space-y-4">
+      <div class="kcd-panel kcd-corner rounded-2xl p-4 sm:p-6">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-[#d2ab67] font-semibold">Daily Provisions</p>
+            <h2 class="font-serif-display text-2xl font-bold text-[#f6ead0]">Rations Ledger</h2>
+          </div>
+          <button id="copyLogBtn" type="button" class="kcd-btn rounded-xl px-3.5 py-2.5 text-xs font-semibold min-h-[44px] shrink-0">
+            Copy Log
+          </button>
+        </div>
+
+        <!-- Daily Calorie Ring + Protein Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <div class="bg-[#15110e] border border-[#8c6d3f]/45 rounded-xl p-4 flex items-center gap-4">
+            <div class="relative w-20 h-20 shrink-0">
+              <svg viewBox="0 0 80 80" class="w-full h-full -rotate-90">
+                <circle cx="40" cy="40" r="33" fill="none" stroke="#2a221c" stroke-width="8" />
+                <circle id="calRingCircle" cx="40" cy="40" r="33" fill="none" stroke="#d2ab67" stroke-width="8" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="207.35" class="transition-all duration-500" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="calRemainingRing" class="text-sm font-bold text-[#efe3ca] num-mono leading-none">2100</span>
+                <span class="text-[9px] uppercase tracking-wider text-[#b7a98f] mt-0.5">left</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-[#b7a98f]">Calories Today</div>
+              <div class="font-serif-display text-xl font-bold text-[#f6ead0] num-mono mt-0.5">
+                <span id="calConsumed">0</span> <span class="text-xs font-sans font-normal text-[#b7a98f]">/ <span id="calTargetDisplay">2100</span></span>
+              </div>
+              <div id="calStatusText" class="text-xs text-[#7cb077] mt-1">On target for fat loss</div>
+            </div>
+          </div>
+
+          <div class="bg-[#15110e] border border-[#8c6d3f]/45 rounded-xl p-4 flex flex-col justify-center">
+            <div class="flex items-baseline justify-between mb-1.5">
+              <span class="text-[11px] uppercase tracking-wider text-[#b7a98f]">Protein Anchor</span>
+              <span class="text-sm font-bold text-[#d2ab67] num-mono"><span id="protConsumed">0</span>g / <span id="protTargetDisplay">170</span>g</span>
+            </div>
+            <div class="progress-track h-3 rounded-full mb-2">
+              <div id="protBar" class="emerald-fill h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p class="text-xs text-[#b7a98f]">Protects strength while cutting toward <span id="rationGoalRef" class="text-[#efe3ca]">190 lbs</span>.</p>
+          </div>
+        </div>
+
+        <!-- Primary Action to Open Bottom-Sheet Meal Logger -->
+        <button id="openMealSheetBtn" type="button" class="kcd-btn-primary w-full rounded-xl py-3.5 px-4 text-sm font-serif-display font-bold tracking-wide min-h-[50px] mb-5">
+          + Log Ration or Meal
+        </button>
+
+        <!-- Today's Entries -->
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="font-serif-display text-sm font-bold text-[#efe3ca] uppercase tracking-wider">Today's Entries</h3>
+          <button id="clearMealsBtn" type="button" class="text-xs text-[#b7a98f] hover:text-[#c44640] py-1 px-2">Clear Today</button>
+        </div>
+        <div id="mealsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATS & ATTRIBUTES -->
+    <section id="tab-stats" class="hidden tab-pane space-y-4">
+      <div class="kcd-panel kcd-corner rounded-2xl p-4 sm:p-6">
+        <div class="mb-4">
+          <p class="text-[11px] uppercase tracking-[0.2em] text-[#d2ab67] font-semibold">Character Sheet</p>
+          <h2 class="font-serif-display text-2xl font-bold text-[#f6ead0]">Core Attributes</h2>
+        </div>
+
+        <!-- Campaign Weight Progress -->
+        <div class="bg-[#15110e] border border-[#8c6d3f]/45 rounded-xl p-4 mb-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+            <div class="text-sm text-[#efe3ca] font-medium">
+              Weight: <span id="currentWeightLabel" class="text-[#d2ab67] font-bold num-mono">240.0 lbs</span>
+              <span class="text-[#b7a98f] mx-1.5">to</span>
+              <span id="goalWeightLabel" class="text-[#efe3ca] font-semibold num-mono">190.0 lbs</span>
+            </div>
+            <div id="weightRemainingLabel" class="text-xs text-[#b7a98f] num-mono">50.0 lbs remaining</div>
+          </div>
+          <div class="progress-track h-3 rounded-full">
+            <div id="weightProgressBar" class="gold-fill h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 4 Attribute Ring Cards -->
+        <div class="grid grid-cols-2 gap-3" id="statsGrid">
+          <!-- Rendered by JS -->
+        </div>
+
+        <button id="openWeightSheetBtn" type="button" class="kcd-btn w-full rounded-xl py-3.5 px-4 text-sm font-semibold min-h-[48px] mt-5">
+          Log Weight Check-In
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHRONICLE -->
+    <section id="tab-chronicle" class="hidden tab-pane space-y-4">
+      <div class="kcd-panel kcd-corner rounded-2xl p-4 sm:p-6">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-[#d2ab67] font-semibold">Campaign Record</p>
+            <h2 class="font-serif-display text-2xl font-bold text-[#f6ead0]">Weight Chronicle</h2>
+          </div>
+          <button id="chronicleAddWeightBtn" type="button" class="kcd-btn-primary rounded-xl px-3.5 py-2 text-xs font-bold min-h-[42px]">
+            + Weight
+          </button>
+        </div>
+
+        <!-- SVG Trend Chart -->
+        <div class="bg-[#15110e] border border-[#8c6d3f]/40 rounded-xl p-3 sm:p-4 mb-4">
+          <div class="flex justify-between text-[11px] text-[#b7a98f] mb-2 num-mono">
+            <span>Progress Line</span>
+            <span id="chartRangeLabel">240 start / 190 goal</span>
+          </div>
+          <svg id="weightChart" viewBox="0 0 600 160" class="w-full h-36 sm:h-40 overflow-visible"></svg>
+        </div>
+
+        <div id="weightHistoryList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="kcd-panel kcd-corner rounded-2xl p-4 sm:p-6">
+        <h2 class="font-serif-display text-lg font-bold text-[#f6ead0] mb-3">Completed Quests Log</h2>
+        <div id="questHistoryList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden grid grid-cols-4" aria-label="Mobile Navigation">
+    <button data-tab="quests" class="mobile-tab-btn nav-btn nav-active flex flex-col items-center justify-center gap-1 pt-2 pb-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"/>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <span class="text-[11px] font-serif-display font-bold tracking-wide">Quests</span>
+    </button>
+    <button data-tab="rations" class="mobile-tab-btn nav-btn flex flex-col items-center justify-center gap-1 pt-2 pb-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+        <line x1="6" y1="1" x2="6" y2="4"/>
+        <line x1="10" y1="1" x2="10" y2="4"/>
+        <line x1="14" y1="1" x2="14" y2="4"/>
+      </svg>
+      <span class="text-[11px] font-serif-display font-bold tracking-wide">Rations</span>
+    </button>
+    <button data-tab="stats" class="mobile-tab-btn nav-btn flex flex-col items-center justify-center gap-1 pt-2 pb-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/>
+      </svg>
+      <span class="text-[11px] font-serif-display font-bold tracking-wide">Stats</span>
+    </button>
+    <button data-tab="chronicle" class="mobile-tab-btn nav-btn flex flex-col items-center justify-center gap-1 pt-2 pb-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span class="text-[11px] font-serif-display font-bold tracking-wide">Chronicle</span>
+    </button>
+  </nav>
+
+  <!-- Bottom-Sheet Modal: Log Ration / Meal -->
+  <div id="mealModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="kcd-panel sheet-enter w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 pb-7 sm:pb-6">
+      <div class="w-10 h-1 bg-[#8c6d3f]/50 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-display text-xl font-bold text-[#f6ead0]">Log Ration</h3>
+        <button type="button" data-close-modal="mealModal" class="text-[#b7a98f] hover:text-[#efe3ca] text-2xl leading-none px-2">&times;</button>
+      </div>
+      <form id="mealForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Food or Meal Name</label>
+          <input id="mealName" type="text" required placeholder="e.g. Chicken bowl &amp; rice" class="kcd-input w-full rounded-xl px-3.5 py-3" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Meal Time</label>
+          <select id="mealType" class="kcd-input w-full rounded-xl px-3.5 py-3">
+            <option value="Morning">Morning</option>
+            <option value="Midday">Midday</option>
+            <option value="Evening">Evening</option>
+            <option value="Snack">Snack</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Calories</label>
+            <input id="mealCals" type="number" min="0" inputmode="numeric" required placeholder="500" class="kcd-input w-full rounded-xl px-3.5 py-3 num-mono" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Protein (g)</label>
+            <input id="mealProt" type="number" min="0" inputmode="numeric" required placeholder="40" class="kcd-input w-full rounded-xl px-3.5 py-3 num-mono" />
+          </div>
+        </div>
+        <button type="submit" class="kcd-btn-primary w-full rounded-xl py-3.5 text-sm font-serif-display font-bold tracking-wide min-h-[50px] mt-1">
+          Record Entry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom-Sheet Modal: Weight Check-In -->
+  <div id="weightModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="kcd-panel sheet-enter w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 pb-7 sm:pb-6">
+      <div class="w-10 h-1 bg-[#8c6d3f]/50 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-display text-xl font-bold text-[#f6ead0]">Weight Check-In</h3>
+        <button type="button" data-close-modal="weightModal" class="text-[#b7a98f] hover:text-[#efe3ca] text-2xl leading-none px-2">&times;</button>
+      </div>
+      <form id="weightForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Current Weight (lbs)</label>
+          <input id="newWeightInput" type="number" step="0.1" inputmode="decimal" min="100" max="500" required placeholder="238.5" class="kcd-input w-full rounded-xl px-3.5 py-3 num-mono" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Note (Optional)</label>
+          <input id="newWeightNote" type="text" placeholder="e.g. Week 2 morning fasted" class="kcd-input w-full rounded-xl px-3.5 py-3" />
+        </div>
+        <button type="submit" class="kcd-btn-primary w-full rounded-xl py-3.5 text-sm font-serif-display font-bold tracking-wide min-h-[50px]">
+          Save to Chronicle
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom-Sheet Modal: Campaign Targets -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="kcd-panel sheet-enter w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 pb-7 sm:pb-6">
+      <div class="w-10 h-1 bg-[#8c6d3f]/50 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-display text-xl font-bold text-[#f6ead0]">Campaign Targets</h3>
+        <button type="button" data-close-modal="settingsModal" class="text-[#b7a98f] hover:text-[#efe3ca] text-2xl leading-none px-2">&times;</button>
+      </div>
+      <form id="settingsForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Start (lbs)</label>
+            <input id="setStartWeight" type="number" step="0.1" inputmode="decimal" required class="kcd-input w-full rounded-xl px-3 py-3 num-mono" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Goal (lbs)</label>
+            <input id="setGoalWeight" type="number" step="0.1" inputmode="decimal" required class="kcd-input w-full rounded-xl px-3 py-3 num-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Daily Calories</label>
+            <input id="setCalTarget" type="number" min="1200" max="5000" inputmode="numeric" required class="kcd-input w-full rounded-xl px-3 py-3 num-mono" />
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-[#b7a98f] mb-1.5">Protein (g)</label>
+            <input id="setProtTarget" type="number" min="60" max="350" inputmode="numeric" required class="kcd-input w-full rounded-xl px-3 py-3 num-mono" />
+          </div>
+        </div>
+        <button type="submit" class="kcd-btn-primary w-full rounded-xl py-3.5 text-sm font-serif-display font-bold tracking-wide min-h-[50px]">
+          Save Targets
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom-Sheet Modal: Exercise Explainer -->
+  <div id="explainerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="kcd-panel kcd-corner sheet-enter w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 pb-7 sm:pb-6 max-h-[85vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-[#8c6d3f]/50 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span id="explainerEquip" class="inline-block text-[10px] uppercase tracking-wider font-semibold text-[#d2ab67] bg-[#8c6d3f]/15 border border-[#8c6d3f]/50 rounded-full px-2.5 py-0.5 mb-1.5">Equipment</span>
+          <h3 id="explainerTitle" class="font-serif-display text-lg sm:text-xl font-bold text-[#f6ead0] leading-snug">Exercise Title</h3>
+        </div>
+        <button type="button" data-close-modal="explainerModal" class="text-[#b7a98f] hover:text-[#efe3ca] text-2xl leading-none px-2 shrink-0" aria-label="Close explainer">&times;</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div class="bg-[#15110e] border border-[#8c6d3f]/35 rounded-xl p-3.5">
+          <h4 class="text-[11px] uppercase tracking-wider text-[#d2ab67] font-semibold mb-2">Step-by-Step Form Cues</h4>
+          <ul id="explainerSteps" class="space-y-1.5 text-sm text-[#efe3ca] leading-relaxed list-disc pl-4"></ul>
+        </div>
+
+        <div class="bg-[#15110e] border border-[#8f2d2a]/45 rounded-xl p-3.5">
+          <h4 class="text-[11px] uppercase tracking-wider text-[#e07a76] font-semibold mb-1">Fight-or-Flight Purpose</h4>
+          <p id="explainerPurpose" class="text-sm text-[#efe3ca] leading-relaxed"></p>
+        </div>
+
+        <div class="bg-[#15110e] border border-[#4b7348]/45 rounded-xl p-3.5">
+          <h4 class="text-[11px] uppercase tracking-wider text-[#89be85] font-semibold mb-1">Breathing &amp; Safety Tip</h4>
+          <p id="explainerSafety" class="text-sm text-[#efe3ca] leading-relaxed"></p>
+        </div>
+      </div>
+
+      <button type="button" data-close-modal="explainerModal" class="kcd-btn-primary w-full rounded-xl py-3.5 text-sm font-serif-display font-bold tracking-wide min-h-[48px] mt-4">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#231b15] border border-[#d2ab67] text-[#f6ead0] px-4 py-2.5 rounded-full shadow-2xl text-xs sm:text-sm font-semibold whitespace-nowrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'bohemian_ledger_state_v1';
+
+    const QUEST_POOLS = {
+      Main: [
+        {
+          title: 'Zone 2 Brisk Walk (25 to 35 min)',
+          stat: 'Vitality',
+          xp: 60,
+          equipment: 'Bodyweight / Walking',
+          steps: [
+            'Walk at a purposeful pace where you can still speak in short, broken sentences.',
+            'Keep your chest tall, shoulders relaxed, and eyes scanning ahead.',
+            'Pump your arms lightly to keep your heart rate steady without sprinting.'
+          ],
+          purpose: 'Builds your aerobic engine so you can cover ground quickly with Hannah without gassing out.',
+          safety: 'Breathe through your nose as much as possible; if you have to gasp, slow the pace slightly.'
+        },
+        {
+          title: '15 lb DB Goblet Squats & RDLs (3 x 12)',
+          stat: 'Strength',
+          xp: 65,
+          equipment: '15 lb Dumbbells',
+          steps: [
+            'Goblet Squat: Hold one 15 lb dumbbell vertically at your chest, sit hips down between your knees, and drive up through flat feet.',
+            'Romanian Deadlift (RDL): Hold both 15 lb dumbbells in front of your thighs, soften knees slightly, and push hips back until you feel a hamstring stretch.',
+            'Stand tall by squeezing glutes—keep your back flat the whole time.',
+            'Rest 60 seconds between rounds.'
+          ],
+          purpose: 'Forges leg drive and hip strength so you stay rooted and hard to knock over under stress.',
+          safety: 'Exhale as you stand up and keep your ribs braced down to protect your lower back.'
+        },
+        {
+          title: 'Banded Rows & Push-Ups Circuit (4 x 12)',
+          stat: 'Strength',
+          xp: 65,
+          equipment: 'Resistance Bands + Bodyweight',
+          steps: [
+            'Banded Row: Anchor band under feet or around a sturdy door/post, pull elbows back toward your ribs, and squeeze shoulder blades for 1 second.',
+            'Push-Ups: Hands slightly wider than shoulders, body straight like a plank, lower chest smoothly and press up (use incline/knees if needed).',
+            'Alternate both moves with 45–60 seconds rest between circuits.'
+          ],
+          purpose: 'Builds upper-body pushing and pulling strength to create space or fend off contact.',
+          safety: 'Keep elbows tucked around 45 degrees on push-ups to protect your shoulders and wrists.'
+        },
+        {
+          title: '15 lb DB Split Squats & Presses (3 x 10/side)',
+          stat: 'Strength',
+          xp: 65,
+          equipment: '15 lb Dumbbells',
+          steps: [
+            'Step one foot back into a staggered stance holding both 15 lb dumbbells at your sides.',
+            'Lower straight down until your back knee hovers just above the floor, then drive up through the front heel.',
+            'Finish all reps per leg, then perform 10 strict overhead presses from shoulder height.',
+            'Rest 60 seconds between rounds.'
+          ],
+          purpose: 'Develops single-leg balance and shoulder power for pivoting, bracing, and guarding.',
+          safety: 'Move controlled on the way down so your front knee tracks cleanly over your toes.'
+        }
+      ],
+      Training: [
+        {
+          title: 'Shadowboxing & Footwork Guard (4 x 2 min)',
+          stat: 'Warfare',
+          xp: 55,
+          equipment: 'Boxing Gear (Wraps / Gloves)',
+          steps: [
+            'Wrap your hands snugly and lace up gloves if you want extra wrist feedback.',
+            'Keep chin tucked, lead shoulder slightly up, and elbows protecting your ribs.',
+            'Throw crisp, controlled jabs and straight rights while stepping front-back and side-to-side.',
+            'Rest 60 seconds between rounds.'
+          ],
+          purpose: 'Turns your heavy right hand into repeatable, balanced output instead of one exhausting swing.',
+          safety: 'Exhale a sharp "shh" on each punch and snap your hand straight back to your chin.'
+        },
+        {
+          title: 'Heavy Bag or Banded Punch Bursts (6 x 30s)',
+          stat: 'Warfare',
+          xp: 60,
+          equipment: 'Boxing Gear / Resistance Bands',
+          steps: [
+            'With wraps/gloves on a heavy bag—or holding a light band behind your back—work steady 30-second bursts of crisp 1–2 combinations.',
+            'Focus on rhythm and returning to stance rather than throwing wild haymakers.',
+            'Rest 90 seconds between bursts to bring your heart rate back down.'
+          ],
+          purpose: 'Trains your lungs to handle 30 seconds of real adrenaline and recover fast afterward.',
+          safety: 'Keep wrists straight on impact and use slow nasal inhales with long exhales during rest.'
+        },
+        {
+          title: '15 lb DB Farmer\'s Carries (4 x 45 sec)',
+          stat: 'Strength',
+          xp: 45,
+          equipment: '15 lb Dumbbells',
+          steps: [
+            'Hold a 15 lb dumbbell in each hand with a crushing grip.',
+            'Pull shoulders down and back, brace your core as if about to take a shove.',
+            'Walk briskly with short, quiet steps for 45 seconds without leaning side to side.'
+          ],
+          purpose: 'Hardens grip, posture, and core bracing so you can move decisively while holding ground.',
+          safety: 'Take steady, shallow breaths behind a braced core—do not hold your breath.'
+        },
+        {
+          title: 'Stair March & Breathing Reset (6 rounds)',
+          stat: 'Warfare',
+          xp: 50,
+          equipment: 'Stairs / Bodyweight',
+          steps: [
+            'Climb one flight of stairs at a brisk, controlled pace (or fast high-knee march in place).',
+            'Walk back down calmly and pause at the bottom for 45–60 seconds.',
+            'Repeat for 6 smooth rounds focusing on foot placement.'
+          ],
+          purpose: 'Prepares the "flight" half—getting yourself and Hannah up stairs fast with wind left to spare.',
+          safety: 'At the bottom of each round, take 3 deep nasal inhales and slow exhales through pursed lips.'
+        }
+      ],
+      Side: [
+        {
+          title: 'Banded Core Rotations (3 x 12/side)',
+          stat: 'Warfare',
+          xp: 40,
+          equipment: 'Resistance Bands',
+          steps: [
+            'Anchor a resistance band at chest height to your side and hold it with both hands.',
+            'Stand tall with knees slightly bent and feet planted wider than hips.',
+            'Rotate your torso smoothly away from the anchor, keeping arms extended and hips square.',
+            'Control the return back to center without letting the band yank you.'
+          ],
+          purpose: 'Transfers power from your hips through your core into your right hand safely.',
+          safety: 'Exhale through the twist and avoid rounding or twisting your lower back.'
+        },
+        {
+          title: 'Banded Pull-Aparts & Wrist Prep (3 x 15)',
+          stat: 'Strength',
+          xp: 35,
+          equipment: 'Resistance Bands',
+          steps: [
+            'Hold the band at shoulder height with straight arms just outside shoulder width.',
+            'Pull the band apart across your chest by squeezing your shoulder blades together.',
+            'Pause for 1 second, then return slowly with control.'
+          ],
+          purpose: 'Stabilizes your shoulders and posture so throwing punches does not wreck your joints.',
+          safety: 'Keep your shoulders away from your ears and avoid arching your lower back.'
+        },
+        {
+          title: 'Brisk Outdoor Walk (20 min)',
+          stat: 'Vitality',
+          xp: 35,
+          equipment: 'Bodyweight / Walking',
+          steps: [
+            'Step out at a steady, brisk pace without stopping to scroll.',
+            'Keep shoulders relaxed and swing arms naturally.',
+            'Aim for consistency over speed.'
+          ],
+          purpose: 'Speeds up recovery between hard sessions and adds easy daily fat-loss burn.',
+          safety: 'Dress for the weather and watch for slick patches in cold months.'
+        },
+        {
+          title: 'Plank & Hip Mobility Reset (10 min)',
+          stat: 'Vitality',
+          xp: 35,
+          equipment: 'Bodyweight',
+          steps: [
+            'Hold 3 forearm planks for 20–40 seconds, squeezing glutes and keeping hips level.',
+            'Follow with slow hip-flexor lunges, ankle circles, and shoulder rolls for 5 minutes.'
+          ],
+          purpose: 'Builds trunk stiffness to absorb bumps and keeps joints loose for quick movement.',
+          safety: 'Stop a plank as soon as your lower back begins to sag; breathe smoothly throughout.'
+        },
+        {
+          title: 'Hit Daily Protein Target',
+          stat: 'Nourishment',
+          xp: 45,
+          equipment: 'Nutrition',
+          steps: [
+            'Anchor every main meal with a lean protein source (chicken, eggs, beef, Greek yogurt, or whey).',
+            'Log your meals in the Rations Ledger to confirm you hit your target grams.'
+          ],
+          purpose: 'Protects your strength and muscle while cutting weight from 240 toward 190.',
+          safety: 'Spread protein across 3–4 meals so it is easy to digest and keeps you full.'
+        },
+        {
+          title: 'Stay Within Daily Calorie Target',
+          stat: 'Nourishment',
+          xp: 50,
+          equipment: 'Nutrition',
+          steps: [
+            'Check your remaining calorie ring before your final meal or snack.',
+            'Swap liquid calories and oversized snacks for water and whole foods.'
+          ],
+          purpose: 'Carries you steadily into a lighter, faster, harder-to-tire frame.',
+          safety: 'Aim for a sustainable deficit—never crash-diet on heavy training days.'
+        }
+      ]
+    };
+
+    const STAT_META = [
+      { key: 'Vitality', sub: 'Cardio & Zone 2', color: '#7cb077' },
+      { key: 'Strength', sub: 'Lifts & Carries', color: '#d2ab67' },
+      { key: 'Warfare', sub: 'Bursts & Footwork', color: '#c44640' },
+      { key: 'Nourishment', sub: 'Deficit & Protein', color: '#e0bd7a' }
+    ];
+
+    const TITLES = [
+      { minLv: 1, name: 'Peasant' },
+      { minLv: 3, name: 'Village Watch' },
+      { minLv: 6, name: 'Man at Arms' },
+      { minLv: 10, name: 'Squire' },
+      { minLv: 15, name: 'Knight of the Realm' }
+    ];
+
+    function getTodayStr() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function generateQuestsArray() {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const sidePool = [...QUEST_POOLS.Side].sort(() => Math.random() - 0.5);
+      const now = Date.now();
+      return [
+        { id: now + 1, category: 'Main Quest', ...pick(QUEST_POOLS.Main), completed: false },
+        { id: now + 2, category: 'Training', ...pick(QUEST_POOLS.Training), completed: false },
+        { id: now + 3, category: 'Side Quest', ...sidePool[0], completed: false },
+        { id: now + 4, category: 'Side Quest', ...sidePool[1], completed: false }
+      ];
+    }
+
+    function defaultState() {
+      return {
+        startWeight: 240,
+        currentWeight: 240,
+        goalWeight: 190,
+        calorieTarget: 2100,
+        proteinTarget: 170,
+        totalXp: 0,
+        streak: 0,
+        lastActiveDate: null,
+        stats: { Vitality: 0, Strength: 0, Warfare: 0, Nourishment: 0 },
+        quests: generateQuestsArray(),
+        meals: [],
+        weightHistory: [{ date: getTodayStr(), weight: 240, note: 'Campaign start' }],
+        questHistory: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.remove('toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getLevelFromXp(xp) {
+      return Math.floor(xp / 100) + 1;
+    }
+
+    function getOverallLevel(totalXp) {
+      return Math.floor(totalXp / 200) + 1;
+    }
+
+    function getTitle(level) {
+      let result = TITLES[0].name;
+      for (const t of TITLES) {
+        if (level >= t.minLv) result = t.name;
+      }
+      return result;
+    }
+
+    function updateStreak() {
+      const today = getTodayStr();
+      if (state.lastActiveDate === today) return;
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yStr = yesterday.toISOString().split('T')[0];
+      state.streak = state.lastActiveDate === yStr ? state.streak + 1 : 1;
+      state.lastActiveDate = today;
+    }
+
+    function renderHUD() {
+      const overallLv = getOverallLevel(state.totalXp);
+      const xpMod = state.totalXp % 200;
+      document.getElementById('charLevel').textContent = overallLv;
+      document.getElementById('charTitle').textContent = getTitle(overallLv);
+      document.getElementById('totalXpDisplay').textContent = state.totalXp;
+      document.getElementById('overallXpBar').style.width = `${(xpMod / 200) * 100}%`;
+      document.getElementById('streakDisplay').textContent = state.streak;
+
+      const calConsumed = state.meals.reduce((s, m) => s + Number(m.calories), 0);
+      const rem = state.calorieTarget - calConsumed;
+      const dot = document.getElementById('hudDeficitDot');
+      const txt = document.getElementById('hudDeficitText');
+      if (rem >= 0) {
+        dot.className = 'w-2 h-2 rounded-full bg-[#6ca368]';
+        txt.textContent = `${rem} left`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-[#c44640]';
+        txt.textContent = `${Math.abs(rem)} over`;
+      }
+    }
+
+    function renderQuests() {
+      const container = document.getElementById('questsList');
+      container.innerHTML = '';
+
+      if (!state.quests.length) {
+        container.innerHTML = `<p class="text-sm text-[#b7a98f] text-center py-6">No active quests. Tap Generate New Quests.</p>`;
+        return;
+      }
+
+      state.quests.forEach((q) => {
+        const badgeClass =
+          q.stat === 'Warfare'
+            ? 'text-[#e07a76] border-[#8f2d2a] bg-[#8f2d2a]/15'
+            : q.stat === 'Vitality'
+            ? 'text-[#89be85] border-[#4b7348] bg-[#4b7348]/15'
+            : 'text-[#d2ab67] border-[#8c6d3f] bg-[#8c6d3f]/15';
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-4 border transition ${
+          q.completed
+            ? 'bg-[#1a1511]/75 border-[#4b7348]/55 opacity-85 quest-completed-pop'
+            : 'bg-[#15110e] border-[#8c6d3f]/45'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] uppercase tracking-wider font-semibold text-[#b7a98f]">${q.category}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full border ${badgeClass}">${q.stat}</span>
+            </div>
+            <span class="text-xs font-bold text-[#d2ab67] num-mono shrink-0">+${q.xp} XP</span>
+          </div>
+          <p class="text-[15px] font-medium leading-snug mb-3 ${q.completed ? 'line-through text-[#b7a98f]' : 'text-[#efe3ca]'}">${q.title}</p>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button data-explain-quest="${q.id}" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#d2ab67] hover:text-[#f3dfb7] underline underline-offset-4 decoration-[#8c6d3f]/70 py-1">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              How to perform?
+            </button>
+            ${q.equipment ? `<span class="text-[10px] text-[#b7a98f] bg-[#231c16] border border-[#8c6d3f]/30 rounded-full px-2 py-0.5 truncate max-w-[55%]">${q.equipment}</span>` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button data-toggle-quest="${q.id}" type="button" class="w-full rounded-xl py-2.5 px-3 text-xs font-serif-display font-bold tracking-wide min-h-[44px] transition ${
+              q.completed
+                ? 'bg-[#2a221c] border border-[#4b7348]/60 text-[#89be85]'
+                : 'kcd-btn'
+            }">
+              ${q.completed ? 'Sealed (Tap to Undo)' : 'Complete Quest'}
+            </button>
+            ${q.completed ? `<span class="wax-seal text-[9px] font-serif-display font-bold uppercase text-[#fbf2de] px-2.5 py-1.5 rounded-full shrink-0">Sealed</span>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('[data-toggle-quest]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleQuest(Number(btn.getAttribute('data-toggle-quest')));
+        });
+      });
+
+      container.querySelectorAll('[data-explain-quest]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openExplainerModal(Number(btn.getAttribute('data-explain-quest')));
+        });
+      });
+    }
+
+    function openExplainerModal(id) {
+      const q = state.quests.find((item) => item.id === id);
+      if (!q) return;
+
+      document.getElementById('explainerEquip').textContent = q.equipment || 'Custom / Bodyweight';
+      document.getElementById('explainerTitle').textContent = q.title;
+
+      const stepsEl = document.getElementById('explainerSteps');
+      const steps = Array.isArray(q.steps) && q.steps.length
+        ? q.steps
+        : [
+            'Warm up briefly for 2–3 minutes before starting.',
+            'Move with steady control and keep good posture throughout.',
+            'Rest 45–60 seconds between sets or efforts.'
+          ];
+      stepsEl.innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
+
+      document.getElementById('explainerPurpose').textContent =
+        q.purpose || 'Builds reliable conditioning, balance, and strength to stay ready and protect Hannah.';
+      document.getElementById('explainerSafety').textContent =
+        q.safety || 'Keep your core braced, wrists straight, and exhale steadily on each effort.';
+
+      openModal('explainerModal');
+    }
+
+    function toggleQuest(id) {
+      const q = state.quests.find((item) => item.id === id);
+      if (!q) return;
+      q.completed = !q.completed;
+      if (q.completed) {
+        state.totalXp += q.xp;
+        state.stats[q.stat] = (state.stats[q.stat] || 0) + q.xp;
+        updateStreak();
+        state.questHistory.unshift({
+          date: getTodayStr(),
+          title: q.title,
+          stat: q.stat,
+          xp: q.xp
+        });
+        state.questHistory = state.questHistory.slice(0, 40);
+        showToast(`+${q.xp} ${q.stat} XP earned`);
+      } else {
+        state.totalXp = Math.max(0, state.totalXp - q.xp);
+        state.stats[q.stat] = Math.max(0, (state.stats[q.stat] || 0) - q.xp);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderRations() {
+      const calConsumed = state.meals.reduce((sum, m) => sum + Number(m.calories), 0);
+      const protConsumed = state.meals.reduce((sum, m) => sum + Number(m.protein), 0);
+      const rem = state.calorieTarget - calConsumed;
+
+      document.getElementById('calConsumed').textContent = calConsumed;
+      document.getElementById('calTargetDisplay').textContent = state.calorieTarget;
+      document.getElementById('protConsumed').textContent = protConsumed;
+      document.getElementById('protTargetDisplay').textContent = state.proteinTarget;
+      document.getElementById('rationGoalRef').textContent = `${state.goalWeight} lbs`;
+
+      const circ = 207.35;
+      const ratio = Math.min(1, calConsumed / Math.max(1, state.calorieTarget));
+      const ring = document.getElementById('calRingCircle');
+      ring.style.strokeDashoffset = `${circ * (1 - ratio)}`;
+      ring.setAttribute('stroke', rem >= 0 ? '#d2ab67' : '#c44640');
+
+      const ringText = document.getElementById('calRemainingRing');
+      ringText.textContent = rem >= 0 ? rem : `+${Math.abs(rem)}`;
+      ringText.className = `text-sm font-bold num-mono leading-none ${rem >= 0 ? 'text-[#efe3ca]' : 'text-[#e07a76]'}`;
+
+      const status = document.getElementById('calStatusText');
+      if (rem >= 0) {
+        status.textContent = 'On target for steady deficit';
+        status.className = 'text-xs text-[#7cb077] mt-1';
+      } else {
+        status.textContent = `${Math.abs(rem)} kcal over daily target`;
+        status.className = 'text-xs text-[#e07a76] mt-1';
+      }
+
+      document.getElementById('protBar').style.width = `${Math.min(100, (protConsumed / Math.max(1, state.proteinTarget)) * 100)}%`;
+
+      const list = document.getElementById('mealsList');
+      list.innerHTML = '';
+      if (!state.meals.length) {
+        list.innerHTML = `<p class="text-sm text-[#b7a98f] text-center py-6 border border-dashed border-[#8c6d3f]/30 rounded-xl">No rations logged today.</p>`;
+        return;
+      }
+
+      state.meals.forEach((m) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 bg-[#15110e] border border-[#8c6d3f]/35 rounded-xl px-4 py-3';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider text-[#d2ab67] font-semibold">${m.type}</div>
+            <div class="text-sm text-[#efe3ca] font-medium truncate">${m.name}</div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right num-mono">
+              <div class="text-sm font-bold text-[#efe3ca]">${m.calories} kcal</div>
+              <div class="text-[11px] text-[#7cb077]">${m.protein}g pro</div>
+            </div>
+            <button data-del-meal="${m.id}" type="button" class="text-[#b7a98f] hover:text-[#c44640] text-2xl leading-none px-1.5 min-h-[36px]" aria-label="Delete meal">&times;</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-del-meal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.meals = state.meals.filter((m) => m.id !== Number(btn.getAttribute('data-del-meal')));
+          saveState();
+          renderHUD();
+          renderRations();
+        });
+      });
+    }
+
+    function renderStats() {
+      document.getElementById('currentWeightLabel').textContent = `${Number(state.currentWeight).toFixed(1)} lbs`;
+      document.getElementById('goalWeightLabel').textContent = `${Number(state.goalWeight).toFixed(1)} lbs`;
+
+      const totalToLose = Math.max(0.1, state.startWeight - state.goalWeight);
+      const lost = Math.max(0, state.startWeight - state.currentWeight);
+      const pct = Math.min(100, Math.max(0, (lost / totalToLose) * 100));
+      const remaining = Math.max(0, state.currentWeight - state.goalWeight);
+      document.getElementById('weightProgressBar').style.width = `${pct}%`;
+      document.getElementById('weightRemainingLabel').textContent =
+        remaining <= 0 ? 'Goal reached' : `${remaining.toFixed(1)} lbs remaining`;
+
+      const grid = document.getElementById('statsGrid');
+      grid.innerHTML = '';
+      const circ = 169.65;
+
+      STAT_META.forEach((meta) => {
+        const xp = state.stats[meta.key] || 0;
+        const lv = getLevelFromXp(xp);
+        const mod = xp % 100;
+        const offset = circ * (1 - mod / 100);
+
+        const card = document.createElement('div');
+        card.className = 'bg-[#15110e] border border-[#8c6d3f]/40 rounded-xl p-3.5 flex flex-col items-center text-center';
+        card.innerHTML = `
+          <div class="relative w-16 h-16 mb-2">
+            <svg viewBox="0 0 64 64" class="w-full h-full -rotate-90">
+              <circle cx="32" cy="32" r="27" fill="none" stroke="#28201a" stroke-width="6" />
+              <circle cx="32" cy="32" r="27" fill="none" stroke="${meta.color}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center font-serif-display text-sm font-bold text-[#f6ead0] num-mono">
+              ${lv}
+            </div>
+          </div>
+          <div class="font-serif-display text-sm font-bold text-[#efe3ca]">${meta.key}</div>
+          <div class="text-[11px] text-[#b7a98f] mb-1">${meta.sub}</div>
+          <div class="text-[11px] font-semibold text-[#d2ab67] num-mono">${mod} / 100 XP</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderChronicle() {
+      const wList = document.getElementById('weightHistoryList');
+      wList.innerHTML = '';
+      [...state.weightHistory].reverse().forEach((entry) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-[#15110e] border border-[#8c6d3f]/30 rounded-xl px-3.5 py-2.5 text-sm';
+        row.innerHTML = `
+          <div class="min-w-0 pr-2">
+            <span class="font-bold text-[#d2ab67] num-mono">${Number(entry.weight).toFixed(1)} lbs</span>
+            <span class="text-[#b7a98f] text-xs ml-2">${entry.note || ''}</span>
+          </div>
+          <span class="text-xs text-[#b7a98f] num-mono shrink-0">${entry.date}</span>
+        `;
+        wList.appendChild(row);
+      });
+
+      renderWeightChart();
+
+      const qList = document.getElementById('questHistoryList');
+      qList.innerHTML = '';
+      if (!state.questHistory.length) {
+        qList.innerHTML = `<p class="text-sm text-[#b7a98f] py-3">Completed quests will appear here.</p>`;
+      } else {
+        state.questHistory.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-[#15110e] border border-[#8c6d3f]/30 rounded-xl px-3.5 py-2.5 text-sm';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-[#efe3ca] truncate">${item.title}</div>
+              <div class="text-[11px] text-[#d2ab67] num-mono">+${item.xp} ${item.stat}</div>
+            </div>
+            <span class="text-xs text-[#b7a98f] num-mono shrink-0">${item.date}</span>
+          `;
+          qList.appendChild(row);
+        });
+      }
+    }
+
+    function renderWeightChart() {
+      const svg = document.getElementById('weightChart');
+      const data = state.weightHistory;
+      const w = 600;
+      const h = 160;
+      const pad = 20;
+
+      const weights = data.map((d) => Number(d.weight));
+      const minW = Math.min(state.goalWeight, ...weights) - 5;
+      const maxW = Math.max(state.startWeight, ...weights) + 5;
+      const span = Math.max(1, maxW - minW);
+
+      const xFor = (i) => (data.length === 1 ? w / 2 : pad + (i / (data.length - 1)) * (w - pad * 2));
+      const yFor = (val) => h - pad - ((val - minW) / span) * (h - pad * 2);
+
+      const goalY = yFor(state.goalWeight);
+      let html = `
+        <line x1="${pad}" y1="${goalY}" x2="${w - pad}" y2="${goalY}" stroke="#4b7348" stroke-dasharray="5,5" stroke-width="1.5" />
+        <text x="${w - pad}" y="${goalY - 6}" fill="#7cb077" font-size="11" text-anchor="end">Goal ${state.goalWeight}</text>
+      `;
+
+      if (data.length > 1) {
+        const pts = data.map((d, i) => `${xFor(i)},${yFor(Number(d.weight))}`).join(' ');
+        html += `<polyline fill="none" stroke="#d2ab67" stroke-width="2.5" points="${pts}" />`;
+      }
+
+      data.forEach((d, i) => {
+        html += `<circle cx="${xFor(i)}" cy="${yFor(Number(d.weight))}" r="4.5" fill="#8f2d2a" stroke="#d2ab67" stroke-width="1.5" />`;
+      });
+
+      svg.innerHTML = html;
+      document.getElementById('chartRangeLabel').textContent = `${state.startWeight} start / ${state.goalWeight} goal`;
+    }
+
+    function renderAll() {
+      renderHUD();
+      renderQuests();
+      renderRations();
+      renderStats();
+      renderChronicle();
+    }
+
+    function switchTab(target) {
+      ['quests', 'rations', 'stats', 'chronicle'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+      });
+      document.querySelectorAll('.mobile-tab-btn, .desktop-tab-btn').forEach((btn) => {
+        btn.classList.toggle('nav-active', btn.getAttribute('data-tab') === target);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.mobile-tab-btn, .desktop-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
+    document.getElementById('hudDeficitPill').addEventListener('click', () => switchTab('rations'));
+
+    // Modal Helpers
+    const openModal = (id) => document.getElementById(id).classList.remove('hidden');
+    const closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    });
+
+    ['mealModal', 'weightModal', 'settingsModal', 'explainerModal'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Actions
+    document.getElementById('generateQuestsBtn').addEventListener('click', () => {
+      state.quests = generateQuestsArray();
+      saveState();
+      renderQuests();
+      showToast('Fresh quests posted to the board');
+    });
+
+    document.getElementById('toggleCustomQuestBtn').addEventListener('click', () => {
+      document.getElementById('customQuestForm').classList.toggle('hidden');
+    });
+
+    document.getElementById('customQuestForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('customQuestTitle').value.trim();
+      const stat = document.getElementById('customQuestStat').value;
+      const xp = Number(document.getElementById('customQuestXp').value) || 40;
+      if (!title) return;
+      state.quests.push({ id: Date.now(), category: 'Custom', title, stat, xp, completed: false });
+      e.target.reset();
+      document.getElementById('customQuestXp').value = 40;
+      document.getElementById('customQuestForm').classList.add('hidden');
+      saveState();
+      renderQuests();
+      showToast('Custom quest posted');
+    });
+
+    document.getElementById('openMealSheetBtn').addEventListener('click', () => openModal('mealModal'));
+    document.getElementById('openWeightSheetBtn').addEventListener('click', () => openModal('weightModal'));
+    document.getElementById('chronicleAddWeightBtn').addEventListener('click', () => openModal('weightModal'));
+
+    document.getElementById('mealForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('mealName').value.trim();
+      const type = document.getElementById('mealType').value;
+      const calories = Number(document.getElementById('mealCals').value) || 0;
+      const protein = Number(document.getElementById('mealProt').value) || 0;
+      if (!name) return;
+      state.meals.push({ id: Date.now(), name, type, calories, protein });
+      e.target.reset();
+      closeModal('mealModal');
+      saveState();
+      renderHUD();
+      renderRations();
+      showToast(`Logged ${calories} kcal`);
+    });
+
+    document.getElementById('clearMealsBtn').addEventListener('click', () => {
+      state.meals = [];
+      saveState();
+      renderHUD();
+      renderRations();
+      showToast('Cleared today\'s rations');
+    });
+
+    document.getElementById('copyLogBtn').addEventListener('click', () => {
+      const cal = state.meals.reduce((s, m) => s + Number(m.calories), 0);
+      const prot = state.meals.reduce((s, m) => s + Number(m.protein), 0);
+      const text = [
+        `Daily Rations Log (${getTodayStr()})`,
+        `Total: ${cal} / ${state.calorieTarget} kcal | Protein: ${prot} / ${state.proteinTarget} g`,
+        ...state.meals.map((m) => `- [${m.type}] ${m.name}: ${m.calories} kcal, ${m.protein}g protein`)
+      ].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Daily log copied');
+      } catch (err) {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('weightForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const weight = Number(document.getElementById('newWeightInput').value);
+      const note = document.getElementById('newWeightNote').value.trim();
+      if (!weight) return;
+      state.currentWeight = weight;
+      state.weightHistory.push({ date: getTodayStr(), weight, note });
+      e.target.reset();
+      closeModal('weightModal');
+      saveState();
+      renderAll();
+      showToast(`Weight logged: ${weight.toFixed(1)} lbs`);
+    });
+
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('setStartWeight').value = state.startWeight;
+      document.getElementById('setGoalWeight').value = state.goalWeight;
+      document.getElementById('setCalTarget').value = state.calorieTarget;
+      document.getElementById('setProtTarget').value = state.proteinTarget;
+      openModal('settingsModal');
+    });
+
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.startWeight = Number(document.getElementById('setStartWeight').value);
+      state.goalWeight = Number(document.getElementById('setGoalWeight').value);
+      state.calorieTarget = Number(document.getElementById('setCalTarget').value);
+      state.proteinTarget = Number(document.getElementById('setProtTarget').value);
+      saveState();
+      renderAll();
+      closeModal('settingsModal');
+      showToast('Campaign targets saved');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
