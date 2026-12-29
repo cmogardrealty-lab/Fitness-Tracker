@@ -501,9 +501,9 @@
         <button type="button" class="deficit-pill" id="hudRemainingBtn" onclick="switchTab('rations')"></button>
       </div>
       <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBarFill"></div></div>
-      <div class="mode-toggle" role="group" aria-label="Day mode">
-        <button type="button" class="mode-btn" id="btnModeRegular" onclick="setDayMode('regular')">Regular Day<small>2100 kcal / 170g</small></button>
-        <button type="button" class="mode-btn" id="btnModeConditioning" onclick="setDayMode('conditioning')">Conditioning Day<small>2350 kcal / 180g</small></button>
+      <div class="mode-toggle" role="group" aria-label="Training mode">
+        <button type="button" class="mode-btn" id="btnModeStrength" onclick="setDayMode('strength')">Strength<small>2100 kcal / 170g</small></button>
+        <button type="button" class="mode-btn" id="btnModeConditioning" onclick="setDayMode('conditioning')">Conditioning<small>2350 kcal / 180g</small></button>
       </div>
     </div>
   </header>
@@ -512,7 +512,7 @@
     <section id="tab-quests" class="tab-view active">
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Daily Quests</h2>
+          <h2 class="panel-title" id="questPanelTitle"></h2>
           <button type="button" class="btn btn-small" onclick="requestNewQuests()">New Quests</button>
         </div>
         <div id="questList"></div>
@@ -662,14 +662,14 @@
 
     // Each pool category supplies one quest per day.
     const DAY_MODES = {
-      regular: {
-        label: "Regular Day",
+      strength: {
+        label: "Strength",
         kcalTarget: 2100,
         proteinTarget: 170,
         pool: ["strength", "bands", "core", "walk", "nutrition"]
       },
       conditioning: {
-        label: "Conditioning Day",
+        label: "Conditioning",
         kcalTarget: 2350,
         proteinTarget: 180,
         pool: ["boxing", "intervals", "breathing", "walk", "nutrition"]
@@ -978,7 +978,7 @@
     function defaultState() {
       return {
         day: dayKey(),
-        dayMode: "regular",
+        dayMode: "strength",
         xp: 0,
         weight: 240,
         goalWeight: 190,
@@ -998,7 +998,8 @@
       s.xp = Math.max(0, num(raw.xp, 0));
       s.weight = num(raw.weight, 240);
       s.goalWeight = num(raw.goalWeight, 190);
-      if (!Object.prototype.hasOwnProperty.call(DAY_MODES, s.dayMode)) s.dayMode = "regular";
+      // Earlier saves used "regular" for what is now "strength". Unknown values land there too.
+      if (s.dayMode === "regular" || !Object.prototype.hasOwnProperty.call(DAY_MODES, s.dayMode)) s.dayMode = "strength";
 
       const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []);
       s.quests = list(raw.quests).filter(q => ATTRS.includes(q.attr));
@@ -1092,7 +1093,7 @@
         });
       }
       state.day = today;
-      state.dayMode = "regular";
+      state.dayMode = "strength";
       state.meals = [];
       state.quests = [];
       fillQuests();
@@ -1353,10 +1354,12 @@
     function renderHUD() {
       const isCond = state.dayMode === "conditioning";
       document.body.classList.toggle("mode-conditioning", isCond);
-      [["btnModeRegular", !isCond], ["btnModeConditioning", isCond]].forEach(([id, on]) => {
+      [["btnModeStrength", !isCond], ["btnModeConditioning", isCond]].forEach(([id, on]) => {
         byId(id).classList.toggle("active", on);
         byId(id).setAttribute("aria-pressed", on);
       });
+
+      byId("questPanelTitle").textContent = DAY_MODES[state.dayMode].label + " Quests";
 
       const info = getLevelInfo(state.xp);
       byId("hudLevelTitle").textContent = "Lvl " + info.level + " - " + info.title;
