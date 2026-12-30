@@ -3,354 +3,239 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#1b1612" />
-  <title>Bohemian Ledger - KCD Fitness and Rations Tracker</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3h24v13c0 7-6 11-12 14C10 27 4 23 4 16z' fill='%23a83c32' stroke='%23c9a24b' stroke-width='3'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0f1216" />
+  <title>Duo Fitness: Chris and Hannah</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2027'/%3E%3Ccircle cx='12' cy='16' r='6' fill='%2362b6ac'/%3E%3Ccircle cx='21' cy='16' r='6' fill='%23e88f7f' fill-opacity='.9'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-dark: #14110e;
-      --bg-panel: #1f1a15;
-      --bg-card: #28211a;
-      --bg-well: #0d0b09;
-      --border: #4a3b2c;
-      --gold: #c9a24b;
-      --gold-dim: #8f7232;
-      --crimson: #a83c32;
-      --crimson-bright: #e0685c;
-      --text-main: #efe5d1;
-      --text-muted: #b3a48b;
-      --green: #6b8e4e;
-      --parchment: #e4d3ac;
-      --ink: #2b2015;
-      --ink-muted: #5f4a30;
-      --accent: var(--gold);
-      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --bg: #0f1216;
+      --card: #1a1f26;
+      --raised: #242a33;
+      --well: #0b0d10;
+      --line: #2e3640;
+      --text: #f3f1ec;
+      --muted: #a3acb8;
+      --teal: #62b6ac;
+      --coral: #e88f7f;
+      --green: #7fbf8e;
+      --danger: #f0a09a;
+      --accent: var(--teal);
+      --on-accent: #0f1216;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    body.mode-conditioning { --accent: var(--crimson-bright); }
+    body[data-profile="hannah"] { --accent: var(--coral); }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+    html { -webkit-text-size-adjust: 100%; color-scheme: dark; background: var(--bg); }
 
     body {
       margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      background-color: var(--bg-dark);
-      background-image: repeating-linear-gradient(92deg, rgba(120, 80, 45, 0.07) 0 2px, transparent 2px 9px);
-      color: var(--text-main);
+      font-family: -apple-system, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      padding-bottom: calc(80px + var(--safe-bottom));
+      padding-bottom: calc(96px + var(--safe-bottom));
     }
 
     body.modal-open { overflow: hidden; }
-
-    button { touch-action: manipulation; font-family: var(--sans); }
+    h2, h3, h4, p { margin: 0; }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 
     button:focus-visible,
     input:focus-visible,
-    .modal-sheet:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
-    }
+    .modal-sheet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* HUD */
-    .hud {
+    .muted { color: var(--muted); font-size: 13px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Sticky header: who is training, and which mode */
+    .top {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: linear-gradient(180deg, #1b1612 0%, #14110e 100%);
-      border-bottom: 2px solid var(--border);
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 10px;
     }
 
-    .hud-inner { max-width: 572px; margin: 0 auto; }
+    .top-inner { max-width: 572px; margin: 0 auto; }
+    .top-row { display: flex; gap: 8px; margin-bottom: 8px; }
 
-    .hud-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .hud-title {
-      font-size: 16px;
-      font-weight: bold;
-      color: var(--accent);
-      letter-spacing: 0.4px;
-    }
-
-    .hud-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-family: var(--sans);
-    }
-
-    .deficit-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--accent);
-      color: var(--text-main);
-      min-height: 44px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .deficit-pill.over { background: #4a1d18; }
-
-    .xp-bar-wrap {
-      background: var(--bg-well);
-      border: 1px solid var(--border);
-      height: 10px;
-      border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .xp-bar-fill {
-      background: linear-gradient(90deg, var(--gold-dim), var(--accent));
-      height: 100%;
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-
-    .mode-toggle {
+    .segment {
+      flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg-well);
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      gap: 4px;
+      background: var(--well);
+      padding: 4px;
+      border-radius: 16px;
     }
 
-    .mode-btn {
+    .segment button {
       background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
+      border: 0;
+      color: var(--muted);
       min-height: 44px;
-      padding: 4px 6px;
-      border-radius: 6px;
-      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 12px;
       font-weight: 600;
-      cursor: pointer;
     }
 
-    .mode-btn small { display: block; font-size: 11px; font-weight: 400; }
+    .segment button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+    .segment small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 
-    .mode-btn.active {
-      background: var(--bg-card);
-      color: var(--accent);
-      border-color: var(--accent);
+    .profile-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot.chris { background: var(--teal); }
+    .dot.hannah { background: var(--coral); }
+
+    #modeToggle button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+    #modeToggle button[aria-pressed="true"] small { color: var(--on-accent); }
+
+    .icon-btn {
+      width: 52px;
+      min-height: 52px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
 
-    /* Layout and panels */
+    svg.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Layout */
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.06);
-    }
+    .panel { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
 
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .panel-title { margin: 0; font-size: 18px; color: var(--accent); }
-
-    .panel-note {
-      margin: 0 0 10px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text-muted);
-      font-family: var(--sans);
-    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .row > div { min-width: 0; }
+    .panel-title { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+    .panel > .row:first-child { margin-bottom: 12px; }
 
     .btn {
-      background: var(--bg-card);
-      border: 1px solid var(--accent);
-      color: var(--text-main);
+      background: var(--raised);
+      border: 0;
       min-height: 44px;
-      padding: 9px 14px;
-      border-radius: 8px;
+      padding: 9px 16px;
+      border-radius: 14px;
       font-size: 14px;
       font-weight: 600;
-      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .btn-primary { background: var(--accent); color: #14110e; }
-    .btn-small { padding: 5px 12px; font-size: 13px; white-space: nowrap; }
-    .btn-danger { border-color: var(--crimson); color: #f0a49d; }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-danger { color: var(--danger); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn-block { width: 100%; margin-top: 16px; }
+
+    .bar { background: var(--well); height: 8px; border-radius: 4px; overflow: hidden; }
+    .bar > div { height: 100%; width: 0; border-radius: 4px; background: var(--accent); transition: width 0.25s ease; }
+
+    /* Profile summary */
+    .hero-level { font-size: 26px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.15; }
+    .hero-side { text-align: right; flex-shrink: 0; }
+    .hero-kcal { background: none; border: 0; padding: 0; min-height: 44px; text-align: right; }
+    .hero-kcal strong { display: block; font-size: 20px; line-height: 1.15; }
+    .hero-kcal.over strong { color: var(--danger); }
+    .hero-foot { margin-top: 8px; }
+
+    /* Shared strip */
+    .duo { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 12px 16px; }
+    .duo-main { font-weight: 600; }
+    .duo-split { display: flex; gap: 14px; font-size: 13px; }
+    .duo-split span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Session and tier */
+    .session-time { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+    .pips { display: flex; gap: 5px; margin: 12px 0 6px; }
+    .pips i { flex: 1; height: 6px; border-radius: 3px; background: var(--well); }
+    .pips i.on { background: var(--accent); }
 
     /* Quests */
-    .quest-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 12px 6px 4px 12px;
-      margin-bottom: 10px;
-    }
+    .quest { background: var(--card); border-radius: 20px; padding: 14px 10px 8px 16px; margin-bottom: 10px; }
+    .quest.done { background: #151a1f; }
+    .quest.done .quest-name { color: var(--muted); text-decoration: line-through; }
+    .quest-top { display: flex; justify-content: space-between; gap: 8px; }
+    .quest-name { font-size: 17px; font-weight: 600; line-height: 1.25; }
+    .quest-dose { margin-top: 3px; }
+    .quest-check-wrap { width: 44px; height: 44px; margin-top: -6px; display: grid; place-items: center; flex-shrink: 0; cursor: pointer; }
 
-    .quest-card.completed { border-left-color: var(--green); }
-    .quest-card.completed .quest-name { color: var(--text-muted); text-decoration: line-through; }
-
-    .quest-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-    }
-
-    .quest-name { font-size: 16px; font-weight: bold; margin: 0 0 3px; }
-
-    .quest-meta { font-size: 12px; color: var(--text-muted); font-family: var(--sans); }
-
-    .quest-check-wrap {
-      width: 44px;
-      height: 44px;
-      margin: -6px 0 0;
+    .quest-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      border: 2px solid #5b6675;
+      border-radius: 50%;
       display: grid;
       place-items: center;
-      flex-shrink: 0;
       cursor: pointer;
     }
 
-    .quest-check { width: 26px; height: 26px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .quest-check:checked { background: var(--green); border-color: var(--green); }
 
-    .tag-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
-
-    .tag {
-      font-size: 12px;
-      font-family: var(--sans);
-      background: #171310;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 2px 7px;
-      border-radius: 4px;
+    .quest-check:checked::after {
+      content: "";
+      width: 6px;
+      height: 12px;
+      margin-top: -3px;
+      border: solid var(--on-accent);
+      border-width: 0 3px 3px 0;
+      transform: rotate(45deg);
     }
 
-    .explainer-link {
+    .quest-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+
+    .link-btn {
       background: none;
-      border: none;
-      color: var(--gold);
-      font-size: 13px;
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      border: 0;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
       min-height: 44px;
-      padding: 0 6px;
-      cursor: pointer;
+      padding: 0 8px 0 0;
+      text-align: left;
     }
 
-    /* Rations */
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .link-btn.swap { padding: 0 8px; }
+    .link-btn:disabled { color: var(--muted); opacity: 0.5; cursor: default; }
+    .section-label { font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 4px 8px; }
 
-    .stat-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      text-align: center;
-    }
+    /* Rations, stats, chronicle */
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile { background: var(--raised); border-radius: 16px; padding: 12px; min-width: 0; }
+    .tile-val { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; }
+    .tile .bar { margin-top: 8px; }
+    .three .tile-val { font-size: 18px; }
 
-    .stat-val { font-size: 22px; font-weight: bold; color: var(--accent); font-family: var(--sans); }
-    .stat-lbl { font-size: 12px; color: var(--text-muted); font-family: var(--sans); margin-top: 2px; }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .item:last-child { border-bottom: 0; }
+    .item > div { min-width: 0; overflow-wrap: anywhere; }
+    .item-title { font-weight: 600; }
+    .item time { flex-shrink: 0; color: var(--muted); font-size: 13px; }
+    .btn-delete { width: 44px; padding: 0; flex-shrink: 0; display: grid; place-items: center; }
 
-    .progress-wrap {
-      background: var(--bg-well);
-      border: 1px solid var(--border);
-      height: 8px;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
-
-    .meal-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-
-    .meal-item:last-child { border-bottom: none; }
-    .meal-item > div { min-width: 0; overflow-wrap: anywhere; }
-    .meal-title { font-size: 15px; font-weight: bold; }
-    .meal-sub { font-size: 13px; color: var(--text-muted); font-family: var(--sans); }
-    .btn-delete { width: 44px; padding: 0; flex-shrink: 0; }
-
-    /* Attributes */
-    .rings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-    .ring-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      text-align: center;
-    }
-
+    .ring-card { text-align: center; }
     .ring-svg { width: 78px; height: 78px; }
-    .ring-bg { fill: none; stroke: #120f0c; stroke-width: 7; }
+    .ring-bg, .ring-fg { fill: none; stroke-width: 7; }
+    .ring-bg { stroke: var(--well); }
+    .ring-fg { stroke: var(--accent); transform: rotate(-90deg); transform-origin: 40px 40px; }
+    .ring-num { fill: var(--text); font-weight: 700; font-size: 20px; text-anchor: middle; dominant-baseline: central; }
+    .ring-label { font-weight: 600; }
 
-    .ring-fg {
-      fill: none;
-      stroke: var(--accent);
-      stroke-width: 7;
-      transform: rotate(-90deg);
-      transform-origin: 40px 40px;
-    }
-
-    .ring-num {
-      fill: var(--text-main);
-      font: bold 20px var(--sans);
-      text-anchor: middle;
-      dominant-baseline: central;
-    }
-
-    .ring-label { font-size: 14px; font-weight: bold; margin-top: 4px; }
-    .ring-val { font-size: 12px; color: var(--text-muted); font-family: var(--sans); }
-
-    /* Parchment surfaces: the Chronicle and the exercise guide */
-    .parchment {
-      background: radial-gradient(ellipse at 50% 30%, #ecdcb8 0%, var(--parchment) 55%, #cdb685 100%);
-      color: var(--ink);
-      border-color: #8a6d42;
-    }
-
-    .parchment .panel-title,
-    .parchment .modal-title { color: #7c241c; }
-    .parchment .meal-item { border-bottom-color: rgba(95, 74, 48, 0.35); }
-    .parchment .meal-sub { color: var(--ink-muted); }
-    .parchment .meal-sub strong { color: var(--ink); }
-    .parchment .btn { background: var(--bg-card); border-color: #7c241c; color: var(--text-main); }
-    .parchment h4 { margin: 14px 0 0; font-size: 15px; color: #7c241c; }
-    .parchment p,
-    .parchment ul { font-family: var(--sans); font-size: 15px; line-height: 1.5; margin: 4px 0 0; }
-    .parchment ul { padding-left: 20px; }
-    .parchment li { margin-bottom: 4px; }
+    .tier-line { width: 100%; background: var(--raised); border: 0; border-radius: 16px; padding: 12px; text-align: left; margin-bottom: 8px; }
+    .tier-line .pips { margin: 8px 0 0; }
 
     /* Bottom navigation */
     .bottom-nav {
@@ -358,33 +243,35 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #171310;
-      border-top: 2px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding-bottom: var(--safe-bottom);
+      background: #14181d;
+      border-top: 1px solid var(--line);
+      padding: 0 8px var(--safe-bottom);
       z-index: 60;
     }
 
+    .nav-inner { max-width: 572px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+
     .nav-btn {
       background: none;
-      border: none;
-      border-top: 3px solid transparent;
-      color: var(--text-muted);
-      min-height: 54px;
-      padding: 8px 4px;
-      font-size: 13px;
+      border: 0;
+      color: var(--muted);
+      min-height: 62px;
+      padding: 8px 2px;
+      font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
     }
 
-    .nav-btn.active { color: var(--accent); border-top-color: var(--accent); }
+    .nav-btn.active { color: var(--accent); }
 
-    /* Bottom-sheet modals */
+    /* Bottom sheets */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(5, 7, 9, 0.72);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -394,116 +281,88 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-sheet {
-      background-color: var(--bg-panel);
-      border-top: 2px solid var(--accent);
-      border-radius: 16px 16px 0 0;
+      background: var(--card);
+      border-radius: 26px 26px 0 0;
       width: 100%;
       max-width: 600px;
-      max-height: 85vh;
-      max-height: 85dvh;
+      max-height: 88vh;
+      max-height: 88dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: 18px 16px calc(22px + var(--safe-bottom));
+      padding: 10px 18px calc(22px + var(--safe-bottom));
+      outline-offset: -2px;
     }
 
-    .modal-title { margin: 0 0 12px; font-size: 19px; color: var(--accent); }
-    .form-group { margin-bottom: 12px; min-width: 0; }
-
-    .field-label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-muted);
-      font-family: var(--sans);
-      margin-bottom: 4px;
-    }
+    .modal-sheet::before { content: ""; display: block; width: 38px; height: 5px; border-radius: 3px; background: #46505d; margin: 0 auto 14px; }
+    .modal-title { font-size: 21px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 6px; }
+    .modal-sheet h4 { margin: 16px 0 4px; font-size: 14px; color: var(--accent); }
+    .modal-sheet ol { margin: 0; padding-left: 20px; }
+    .modal-sheet li { margin-bottom: 6px; }
+    .form-group { margin: 14px 0; min-width: 0; }
+    .field-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
 
     input[type="text"],
     input[type="number"] {
       width: 100%;
-      min-height: 46px;
-      background: #120f0c;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 12px;
-      border-radius: 8px;
+      min-height: 48px;
+      background: var(--well);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font: inherit;
       font-size: 16px;
-      font-family: var(--sans);
     }
 
-    .chip-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    input::placeholder { color: #7d8794; }
 
-    .chip-btn {
-      background: #120f0c;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      min-height: 44px;
-      padding: 6px 4px;
-      border-radius: 8px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .chip-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--bg-card);
-      font-weight: 600;
-    }
-
-    .preview-box {
-      background: var(--bg-card);
-      border: 1px dashed var(--accent);
-      border-radius: 8px;
-      padding: 10px;
-      text-align: center;
-      font-family: var(--sans);
-      font-size: 15px;
-    }
-
-    .form-error { color: #f0a49d; font-family: var(--sans); font-size: 13px; margin: 8px 0 0; }
+    .chip-btn { background: var(--well); border: 1px solid var(--line); color: var(--muted); min-height: 46px; padding: 6px 4px; border-radius: 14px; font-size: 13px; font-weight: 600; }
+    .chip-btn.active { border-color: var(--accent); color: var(--accent); }
+    .preview { background: var(--raised); border-radius: 14px; padding: 12px; text-align: center; font-weight: 600; }
+    .form-error { color: var(--danger); font-size: 14px; margin-top: 10px; }
     .form-error:empty { display: none; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+
+    .tier-option { display: block; width: 100%; background: var(--raised); border: 2px solid transparent; border-radius: 16px; padding: 12px 14px; text-align: left; margin-top: 8px; }
+    .tier-option[aria-pressed="true"] { border-color: var(--accent); }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(70px + var(--safe-bottom));
+      bottom: calc(76px + var(--safe-bottom));
       transform: translateX(-50%);
       width: max-content;
       max-width: calc(100% - 28px);
-      background: var(--parchment);
-      color: var(--ink);
-      font-family: var(--sans);
+      background: var(--text);
+      color: var(--bg);
       font-size: 14px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 14px;
       z-index: 120;
     }
 
     .toast:empty { display: none; }
 
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
-    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
-<body>
+<body data-profile="chris">
 
-  <header class="hud">
-    <div class="hud-inner">
-      <div class="hud-top">
-        <div>
-          <div class="hud-title" id="hudLevelTitle"></div>
-          <div class="hud-sub" id="hudXpText"></div>
-          <div class="hud-sub" id="hudWeightText"></div>
+  <header class="top">
+    <div class="top-inner">
+      <div class="top-row">
+        <div class="segment" role="group" aria-label="Profile">
+          <button type="button" class="profile-btn" data-profile-btn="chris"><i class="dot chris"></i>Chris</button>
+          <button type="button" class="profile-btn" data-profile-btn="hannah"><i class="dot hannah"></i>Hannah</button>
         </div>
-        <button type="button" class="deficit-pill" id="hudRemainingBtn" onclick="switchTab('rations')"></button>
+        <button type="button" class="icon-btn" aria-label="Targets and goal weight" onclick="openSettings()">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        </button>
       </div>
-      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBarFill"></div></div>
-      <div class="mode-toggle" role="group" aria-label="Training mode">
-        <button type="button" class="mode-btn" id="btnModeStrength" onclick="setDayMode('strength')">Strength<small>2100 kcal / 170g</small></button>
-        <button type="button" class="mode-btn" id="btnModeConditioning" onclick="setDayMode('conditioning')">Conditioning<small>2350 kcal / 180g</small></button>
+      <div class="segment" id="modeToggle" role="group" aria-label="Training mode">
+        <button type="button" data-mode="strength">Strength<small class="num"></small></button>
+        <button type="button" data-mode="conditioning">Conditioning<small class="num"></small></button>
       </div>
     </div>
   </header>
@@ -511,31 +370,63 @@
   <main class="container">
     <section id="tab-quests" class="tab-view active">
       <div class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title" id="questPanelTitle"></h2>
-          <button type="button" class="btn btn-small" onclick="requestNewQuests()">New Quests</button>
+        <div class="row">
+          <div>
+            <div class="hero-level" id="heroLevel"></div>
+            <div class="muted" id="heroTitle"></div>
+          </div>
+          <button type="button" class="hero-kcal num" id="heroKcal" onclick="switchTab('rations')"></button>
         </div>
-        <div id="questList"></div>
+        <div class="bar"><div id="xpBar"></div></div>
+        <div class="row hero-foot muted num"><span id="heroXp"></span><span id="heroWeight"></span></div>
       </div>
+
+      <div class="panel duo num" id="duoStrip" aria-label="Shared stats this week"></div>
+
+      <div class="panel">
+        <div class="row">
+          <div>
+            <h2 class="panel-title" id="sessionTitle"></h2>
+            <div class="session-time num" id="sessionTime"></div>
+          </div>
+          <button type="button" class="btn" id="tierBtn"></button>
+        </div>
+        <p class="muted" id="sessionNote"></p>
+        <div class="pips" id="tierPips" aria-hidden="true"></div>
+        <div class="row">
+          <p class="muted" id="tierProgress"></p>
+          <button type="button" class="btn btn-primary" id="levelUpBtn" onclick="openLevelUp()">Level up</button>
+        </div>
+      </div>
+
+      <div id="questList"></div>
+      <button type="button" class="btn" id="newQuestsBtn" style="width:100%" onclick="requestNewQuests()">New Quests</button>
     </section>
 
     <section id="tab-rations" class="tab-view">
       <div class="panel">
-        <div class="panel-header">
+        <div class="row">
           <h2 class="panel-title">Rations Ledger</h2>
-          <button type="button" class="btn btn-small btn-primary" onclick="openMealModal()">+ Log Meal</button>
+          <button type="button" class="btn btn-primary" onclick="openMealModal()">Log Meal</button>
         </div>
-        <div class="summary-grid">
-          <div class="stat-box">
-            <div class="stat-val" id="kcalConsumedVal"></div>
-            <div class="stat-lbl" id="kcalTargetLbl"></div>
-            <div class="progress-wrap"><div class="progress-fill" id="kcalBar"></div></div>
+        <div class="two num">
+          <div class="tile">
+            <div class="tile-val" id="kcalVal"></div>
+            <div class="muted" id="kcalLbl"></div>
+            <div class="bar"><div id="kcalBar"></div></div>
           </div>
-          <div class="stat-box">
-            <div class="stat-val" id="protConsumedVal"></div>
-            <div class="stat-lbl" id="protTargetLbl"></div>
-            <div class="progress-wrap"><div class="progress-fill" id="protBar"></div></div>
+          <div class="tile">
+            <div class="tile-val" id="protVal"></div>
+            <div class="muted" id="protLbl"></div>
+            <div class="bar"><div id="protBar"></div></div>
           </div>
+        </div>
+        <div id="estimateNote" class="muted" style="margin-top:12px">Targets are starter estimates. <button type="button" class="link-btn" onclick="openSettings()">Set your own</button></div>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <h2 class="panel-title">Today</h2>
+          <button type="button" class="btn btn-danger" onclick="openModal('resetModal')">Reset</button>
         </div>
         <div id="mealList"></div>
       </div>
@@ -543,23 +434,27 @@
 
     <section id="tab-stats" class="tab-view">
       <div class="panel">
-        <div class="panel-header"><h2 class="panel-title">Attributes</h2></div>
-        <div class="rings-grid" id="ringsGrid"></div>
+        <div class="row"><h2 class="panel-title">Progression</h2></div>
+        <div id="tierLines"></div>
       </div>
       <div class="panel">
-        <div class="panel-header">
+        <div class="row"><h2 class="panel-title">Attributes</h2></div>
+        <div class="two" id="ringsGrid"></div>
+      </div>
+      <div class="panel">
+        <div class="row">
           <h2 class="panel-title">Weight Check-In</h2>
-          <button type="button" class="btn btn-small" onclick="openWeightModal()">Log Weight</button>
+          <button type="button" class="btn" onclick="openWeightModal()">Log Weight</button>
         </div>
-        <p class="panel-note" id="weightSummaryText" style="margin:0;"></p>
+        <div class="three num" id="weightTiles"></div>
       </div>
     </section>
 
     <section id="tab-chronicle" class="tab-view">
-      <div class="panel parchment">
-        <div class="panel-header">
+      <div class="panel">
+        <div class="row">
           <h2 class="panel-title">Chronicle</h2>
-          <button type="button" class="btn btn-small" onclick="openModal('resetModal')">Reset Today</button>
+          <button type="button" class="btn btn-danger" onclick="openModal('resetModal')">Reset Today</button>
         </div>
         <div id="chronicleList"></div>
       </div>
@@ -567,59 +462,63 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Sections">
-    <button type="button" class="nav-btn active" data-tab="quests" onclick="switchTab('quests')">Quests</button>
-    <button type="button" class="nav-btn" data-tab="rations" onclick="switchTab('rations')">Rations</button>
-    <button type="button" class="nav-btn" data-tab="stats" onclick="switchTab('stats')">Stats</button>
-    <button type="button" class="nav-btn" data-tab="chronicle" onclick="switchTab('chronicle')">Chronicle</button>
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" aria-current="page" data-tab="quests"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>Quests</button>
+      <button type="button" class="nav-btn" data-tab="rations"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 7s1 4 3 4"/></svg>Rations</button>
+      <button type="button" class="nav-btn" data-tab="stats"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Stats</button>
+      <button type="button" class="nav-btn" data-tab="chronicle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Chronicle</button>
+    </div>
   </nav>
 
   <div class="modal-backdrop" id="mealModal">
     <form class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="mealModalTitle" tabindex="-1" novalidate onsubmit="saveMeal(event)">
-      <h3 class="modal-title" id="mealModalTitle">Log Rations</h3>
+      <h3 class="modal-title" id="mealModalTitle">Log Meal</h3>
       <div class="form-group">
-        <label class="field-label" for="mealName">Meal or Food</label>
-        <input type="text" id="mealName" maxlength="80" autocomplete="off" placeholder="e.g. Chicken Fettuccine Alfredo" />
+        <label class="field-label" for="mealName">Meal or food</label>
+        <input type="text" id="mealName" maxlength="80" autocomplete="off" placeholder="Chicken fettuccine alfredo" />
       </div>
-      <div class="summary-grid">
+      <div class="two">
         <div>
-          <label class="field-label" for="mealBaseKcal">Calories (at 1x)</label>
+          <label class="field-label" for="mealBaseKcal">Calories at 1x</label>
           <input type="number" inputmode="decimal" min="0" step="any" id="mealBaseKcal" placeholder="650" oninput="updateMealPreview()" />
         </div>
         <div>
-          <label class="field-label" for="mealBaseProt">Protein g (at 1x)</label>
+          <label class="field-label" for="mealBaseProt">Protein (g) at 1x</label>
           <input type="number" inputmode="decimal" min="0" step="any" id="mealBaseProt" placeholder="35" oninput="updateMealPreview()" />
         </div>
       </div>
       <div class="form-group" role="group" aria-labelledby="portionLbl">
-        <span class="field-label" id="portionLbl">Portion Multiplier</span>
-        <div class="chip-row" id="portionChips">
-          <button type="button" class="chip-btn" data-mult="0.75" onclick="setPortion(0.75)">Small (0.75x)</button>
-          <button type="button" class="chip-btn" data-mult="1" onclick="setPortion(1)">Medium (1x)</button>
-          <button type="button" class="chip-btn" data-mult="1.5" onclick="setPortion(1.5)">Large (1.5x)</button>
+        <span class="field-label" id="portionLbl">Portion</span>
+        <div class="three" id="portionChips">
+          <button type="button" class="chip-btn" data-mult="0.75" onclick="setPortion(0.75)">Small 0.75x</button>
+          <button type="button" class="chip-btn" data-mult="1" onclick="setPortion(1)">Medium 1x</button>
+          <button type="button" class="chip-btn" data-mult="1.5" onclick="setPortion(1.5)">Large 1.5x</button>
         </div>
       </div>
       <div class="form-group" role="group" aria-labelledby="sourceLbl">
-        <span class="field-label" id="sourceLbl">Source Tag</span>
-        <div class="chip-row" id="sourceChips">
+        <span class="field-label" id="sourceLbl">Source</span>
+        <div class="three" id="sourceChips">
           <button type="button" class="chip-btn" data-src="Home" onclick="setSource('Home')">Home</button>
           <button type="button" class="chip-btn" data-src="Store-bought" onclick="setSource('Store-bought')">Store-bought</button>
           <button type="button" class="chip-btn" data-src="Restaurant" onclick="setSource('Restaurant')">Restaurant</button>
         </div>
       </div>
-      <div class="preview-box" id="mealPreview" aria-live="polite"></div>
+      <div class="preview num" id="mealPreview" aria-live="polite"></div>
       <p class="form-error" id="mealError" role="alert"></p>
       <div class="modal-actions">
         <button type="button" class="btn" onclick="closeModal('mealModal')">Cancel</button>
-        <button type="submit" class="btn btn-primary">Add Entry</button>
+        <button type="submit" class="btn btn-primary">Add Meal</button>
       </div>
     </form>
   </div>
 
   <div class="modal-backdrop" id="weightModal">
     <form class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weightModalTitle" tabindex="-1" novalidate onsubmit="saveWeight(event)">
-      <h3 class="modal-title" id="weightModalTitle">Log Body Weight</h3>
-      <label class="field-label" for="weightInput">Weight (lbs)</label>
-      <input type="number" inputmode="decimal" step="0.1" id="weightInput" />
+      <h3 class="modal-title" id="weightModalTitle"></h3>
+      <div class="form-group">
+        <label class="field-label" for="weightInput">Weight (lbs)</label>
+        <input type="number" inputmode="decimal" step="0.1" id="weightInput" />
+      </div>
       <p class="form-error" id="weightError" role="alert"></p>
       <div class="modal-actions">
         <button type="button" class="btn" onclick="closeModal('weightModal')">Cancel</button>
@@ -628,317 +527,593 @@
     </form>
   </div>
 
+  <div class="modal-backdrop" id="settingsModal">
+    <form class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1" novalidate onsubmit="saveSettings(event)">
+      <h3 class="modal-title" id="settingsTitle"></h3>
+      <h4>Strength</h4>
+      <div class="two">
+        <div><label class="field-label" for="setStrengthKcal">Calories</label><input type="number" inputmode="numeric" id="setStrengthKcal" /></div>
+        <div><label class="field-label" for="setStrengthProt">Protein (g)</label><input type="number" inputmode="numeric" id="setStrengthProt" /></div>
+      </div>
+      <h4>Conditioning</h4>
+      <div class="two">
+        <div><label class="field-label" for="setConditioningKcal">Calories</label><input type="number" inputmode="numeric" id="setConditioningKcal" /></div>
+        <div><label class="field-label" for="setConditioningProt">Protein (g)</label><input type="number" inputmode="numeric" id="setConditioningProt" /></div>
+      </div>
+      <h4>Goal weight</h4>
+      <label class="field-label" for="setGoal">Pounds, optional</label>
+      <input type="number" inputmode="decimal" step="0.1" id="setGoal" />
+      <p class="form-error" id="settingsError" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal('settingsModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Targets</button>
+      </div>
+    </form>
+  </div>
+
   <div class="modal-backdrop" id="explainerModal">
-    <div class="modal-sheet parchment" role="dialog" aria-modal="true" aria-labelledby="expTitle" tabindex="-1">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="expTitle" tabindex="-1">
       <h3 class="modal-title" id="expTitle"></h3>
-      <span class="tag" id="expEquip"></span>
-      <h4>Fight-or-Flight Purpose</h4>
+      <p class="muted" id="expDose"></p>
+      <p class="muted" id="expEquip"></p>
+      <h4>Why it matters</h4>
       <p id="expPurpose"></p>
-      <h4>Form Cues</h4>
-      <ul id="expSteps"></ul>
-      <h4>Breathing and Safety</h4>
+      <h4>How to do it</h4>
+      <ol id="expSteps"></ol>
+      <h4>Breathing and safety</h4>
       <p id="expSafety"></p>
-      <button type="button" class="btn" style="width:100%; margin-top:16px;" onclick="closeModal('explainerModal')">Close Guide</button>
+      <button type="button" class="btn btn-block" onclick="closeModal('explainerModal')">Close</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tierModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="tierTitle" tabindex="-1">
+      <h3 class="modal-title" id="tierTitle"></h3>
+      <p class="muted">Changing tier restarts the count toward your next level up. Finished quests stay finished.</p>
+      <div id="tierOptions"></div>
+      <button type="button" class="btn btn-block" onclick="closeModal('tierModal')">Close</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="levelModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="levelTitle" tabindex="-1">
+      <h3 class="modal-title" id="levelTitle"></h3>
+      <p id="levelText"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="levelStay" onclick="declineLevelUp()"></button>
+        <button type="button" class="btn btn-primary" id="levelGo" onclick="acceptLevelUp()"></button>
+      </div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="resetModal">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle" tabindex="-1">
-      <h3 class="modal-title" id="resetTitle">Reset Today?</h3>
-      <p class="panel-note">This removes today's meals, unchecks today's quests, and takes back the XP they earned. Weight check-ins and earlier days stay.</p>
-      <div class="modal-actions">
-        <button type="button" class="btn" onclick="closeModal('resetModal')">Keep Logs</button>
-        <button type="button" class="btn btn-danger" onclick="resetTodayLogs()">Reset Today</button>
-      </div>
+      <h3 class="modal-title" id="resetTitle"></h3>
+      <p class="muted">Resetting the day removes today's meals and workouts, unchecks today's quests, and takes back the XP they earned. Weight check-ins, earlier days, and the other profile stay as they are.</p>
+      <button type="button" class="btn btn-block" onclick="clearMeals()">Clear Meals Only</button>
+      <button type="button" class="btn btn-danger btn-block" style="margin-top:8px" onclick="resetTodayLogs()">Reset Whole Day</button>
+      <button type="button" class="btn btn-block" style="margin-top:8px" onclick="closeModal('resetModal')">Cancel</button>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
 
   <script>
-    const STORAGE_KEY = "kcd_fitness_state";
-    // Key used by the earlier version of this app. Read once to import, never modified.
+    const STORAGE_KEY = "duo_fitness_state";
+    // Keys from the two solo versions. Read once to fill Chris's profile, never modified.
+    const SOLO_KEY = "kcd_fitness_state";
     const LEGACY_KEY = "bohemian_ledger_state_v1";
 
-    // Each pool category supplies one quest per day.
-    const DAY_MODES = {
-      strength: {
-        label: "Strength",
-        kcalTarget: 2100,
-        proteinTarget: 170,
-        pool: ["strength", "bands", "core", "walk", "nutrition"]
+    const MODES = ["strength", "conditioning"];
+    const MODE_LABEL = { strength: "Strength", conditioning: "Conditioning" };
+    const PROFILE_IDS = ["chris", "hannah"];
+
+    // Hannah's targets are placeholders until she saves her own, so targetsSet starts false.
+    const PROFILES = {
+      chris: {
+        name: "Chris", weight: 240, goalWeight: 190, targetsSet: true,
+        tiers: { strength: 2, conditioning: 1 },
+        targets: { strength: { kcal: 2100, prot: 170 }, conditioning: { kcal: 2350, prot: 180 } }
       },
-      conditioning: {
-        label: "Conditioning",
-        kcalTarget: 2350,
-        proteinTarget: 180,
-        pool: ["boxing", "intervals", "breathing", "walk", "nutrition"]
+      hannah: {
+        name: "Hannah", weight: null, goalWeight: null, targetsSet: false,
+        tiers: { strength: 1, conditioning: 1 },
+        targets: { strength: { kcal: 1800, prot: 110 }, conditioning: { kcal: 1950, prot: 115 } }
       }
     };
 
-    const QUEST_LIBRARY = [
+    const MAX_TIER = 4;
+    const WORKOUTS_PER_TIER = 5;
+
+    const TIER_INFO = {
+      strength: [
+        { total: "15-20 min", text: "3 sets, lower reps and holds, 45 sec rest" },
+        { total: "25-30 min", text: "3 to 4 sets, moderate reps and holds, 45 to 60 sec rest" },
+        { total: "30-40 min", text: "4 sets, higher reps and holds, 45 to 60 sec rest" },
+        { total: "40+ min", text: "4 to 5 sets, a sixth drill, 30 to 40 sec rest" }
+      ],
+      conditioning: [
+        { total: "15-20 min", text: "Easy, low-impact walk at a pace where you can chat" },
+        { total: "25-30 min", text: "Steady walk or light intervals" },
+        { total: "30-40 min", text: "Brisk Zone 2 walk, or boxing and stair bursts" },
+        { total: "40+ min", text: "Full volume, with shorter rest between bursts" }
+      ]
+    };
+
+    // One quest per slot. Conditioning never includes strength drills, and the reverse,
+    // so each session's time stands alone.
+    const SLOTS = {
+      strength: tier => ["legs", "push", "hinge", "pull", "core"].concat(tier === 4 ? ["carry"] : []),
+      conditioning: () => ["cardio", "breathing"]
+    };
+
+    // Sets and rest seconds by tier. Big lifts get more recovery than small ones.
+    const SET_PLAN = {
+      main: [[3, 45], [4, 60], [4, 60], [5, 40]],
+      light: [[3, 45], [3, 45], [4, 45], [5, 30]],
+      carry: [[3, 45], [3, 45], [4, 45], [4, 40]]
+    };
+    const SLOT_PLAN = { legs: "main", push: "main", hinge: "main", pull: "light", core: "light", carry: "carry" };
+
+    const SETUP_SEC = 30;
+    const WARMUP_SEC = 120;
+
+    // who: the [lowest, highest] tier at which each person can draw the drill.
+    // reps, hold, and plan are indexed by tier. perSide doubles the working time.
+    // The first match in each slot is the one a brand new profile starts with.
+    const LIBRARY = [
       {
-        id: "q_db_carry",
-        name: "15 lb Dumbbell Farmer Carry (3 x 45 sec)",
-        category: "strength",
-        attr: "strength",
-        xp: 30,
-        equip: "15 lb Dumbbells",
-        purpose: "Grip, core bracing, and a stable base while moving under load.",
-        steps: [
-          "Hold a 15 lb dumbbell in each hand at your sides with shoulders packed down and back.",
-          "Brace your ribs down and walk in a straight line with short, controlled steps.",
-          "Do not lean side to side or let the weights swing."
-        ],
-        safety: "Breathe steadily through your nose and keep your chin level. Stop if your lower back arches."
-      },
-      {
-        id: "q_db_squat",
-        name: "15 lb Goblet Squats (3 x 12 reps)",
-        category: "strength",
-        attr: "strength",
-        xp: 30,
-        equip: "15 lb Dumbbell",
+        id: "q_db_squat", slot: "legs", name: "Goblet Squats", attr: "strength", xp: 30, equip: "One 15 lb dumbbell",
+        who: { chris: [1, 4], hannah: [2, 4] }, reps: [8, 12, 15, 16],
         purpose: "Leg drive and hip power for moving fast and staying on your feet.",
         steps: [
-          "Hold one 15 lb dumbbell vertically at chest height with elbows tucked.",
-          "Sit your hips back and down until thighs are near parallel, keeping heels flat.",
+          "Hold one dumbbell upright at chest height with elbows tucked.",
+          "Sit your hips back and down as far as you can with heels flat.",
           "Drive through mid-foot back to standing."
         ],
-        safety: "Inhale on the way down, exhale on the drive up. Keep knees tracking in line with toes."
+        safety: "Inhale on the way down, exhale on the way up. Keep knees in line with toes."
       },
       {
-        id: "q_db_split",
-        name: "15 lb Split Squats (3 x 8 per side)",
-        category: "strength",
-        attr: "strength",
-        xp: 30,
-        equip: "15 lb Dumbbells",
-        purpose: "Single-leg strength and balance for pivots, stumbles, and uneven ground.",
+        id: "q_bw_squat", slot: "legs", name: "Bodyweight Squats", attr: "strength", xp: 25, equip: "Bodyweight",
+        who: { chris: [1, 1], hannah: [1, 4] }, reps: [8, 12, 15, 18],
+        purpose: "Builds the leg strength behind stairs, lifting, and long walks.",
+        steps: [
+          "Stand with feet about shoulder width and arms out in front.",
+          "Sit back and down to a depth that feels controlled.",
+          "Press the floor away and stand tall."
+        ],
+        safety: "Inhale down, exhale up. Go shallower if your knees or hips complain."
+      },
+      {
+        id: "q_sit_stand", slot: "legs", name: "Chair Sit-to-Stands", attr: "strength", xp: 25, equip: "Sturdy chair",
+        who: { chris: [1, 1], hannah: [1, 2] }, reps: [8, 12, 15, 18],
+        purpose: "Teaches a clean squat with a safe target behind you.",
+        steps: [
+          "Set the chair against a wall and sit near the front edge.",
+          "Lean forward slightly and stand without using your hands.",
+          "Lower slowly until you touch the seat, then go again."
+        ],
+        safety: "Exhale as you stand. Use your hands on the chair for help if you need it."
+      },
+      {
+        id: "q_db_split", slot: "legs", name: "Split Squats", attr: "strength", xp: 30, equip: "Two 15 lb dumbbells",
+        who: { chris: [2, 4], hannah: [3, 4] }, reps: [4, 6, 8, 8], perSide: true,
+        purpose: "Single-leg strength and balance for pivots and uneven ground.",
         steps: [
           "Take a long staggered stance with a dumbbell in each hand.",
           "Lower straight down until your back knee is just above the floor.",
-          "Drive up through the front heel and finish all reps before switching legs."
+          "Drive up through the front heel and finish one side before switching."
         ],
-        safety: "Inhale down, exhale up. Use one hand on a wall, or no weight, if balance is shaky."
+        safety: "Inhale down, exhale up. Drop the weights and hold a wall if balance is shaky."
       },
       {
-        id: "q_band_row",
-        name: "Resistance Band Rows (3 x 15 reps)",
-        category: "bands",
-        attr: "strength",
-        xp: 25,
-        equip: "Resistance Band",
-        purpose: "Pulling strength, posture, and shoulder protection for punching.",
+        id: "q_step_up", slot: "legs", name: "Stair Step-Ups", attr: "strength", xp: 30, equip: "Bottom stair",
+        who: { chris: [2, 4], hannah: [2, 4] }, reps: [4, 6, 8, 8], perSide: true,
+        purpose: "Turns leg strength into climbing power.",
         steps: [
-          "Anchor the band at chest height, or sit and loop it around your feet.",
-          "Pull elbows straight back near your ribs and squeeze your shoulder blades together.",
-          "Control the return slowly over 2 seconds."
+          "Place your whole foot on the bottom stair.",
+          "Push through that heel to stand up on the step.",
+          "Lower slowly with the same leg, and finish one side before switching."
         ],
-        safety: "Check the band for tears and test the anchor first. Avoid shrugging, and exhale as you pull back."
+        safety: "Hold the rail. Exhale as you step up, and make sure the stair is dry and clear."
+      },
+
+      {
+        id: "q_db_floor_press", slot: "push", name: "Dumbbell Floor Press", attr: "strength", xp: 30, equip: "Two 15 lb dumbbells",
+        who: { chris: [1, 4], hannah: [2, 4] }, reps: [8, 12, 15, 16],
+        purpose: "Pushing strength with the floor protecting your shoulders.",
+        steps: [
+          "Lie on your back with knees bent and a dumbbell in each hand.",
+          "Lower until your upper arms touch the floor, elbows about 45 degrees from your ribs.",
+          "Press straight up until your arms are long."
+        ],
+        safety: "Exhale as you press. Keep a firm grip and set the weights down one at a time."
       },
       {
-        id: "q_band_pullapart",
-        name: "Band Pull-Aparts (3 x 15 reps)",
-        category: "bands",
-        attr: "strength",
-        xp: 25,
-        equip: "Resistance Band",
-        purpose: "Durable shoulders so repeated punches do not wear down your joints.",
+        id: "q_incline_pushup", slot: "push", name: "Incline Push-Ups", attr: "strength", xp: 25, equip: "Counter or sturdy table",
+        who: { chris: [1, 4], hannah: [1, 4] }, reps: [6, 10, 14, 16],
+        purpose: "Upper-body strength at an angle you can control.",
+        steps: [
+          "Place hands on the counter slightly wider than your shoulders and walk your feet back.",
+          "Keep a straight line from head to heels and lower your chest to the edge.",
+          "Press away until your arms are straight."
+        ],
+        safety: "Inhale down, exhale up. A higher surface is easier. Check that it cannot slide."
+      },
+      {
+        id: "q_wall_pushup", slot: "push", name: "Wall Push-Ups", attr: "strength", xp: 25, equip: "Wall",
+        who: { chris: [1, 1], hannah: [1, 2] }, reps: [8, 12, 15, 18],
+        purpose: "Practices push-up form with very little load on wrists and shoulders.",
+        steps: [
+          "Stand an arm's length from a wall with hands at chest height.",
+          "Bend your elbows and bring your chest toward the wall in one piece.",
+          "Push back to the start."
+        ],
+        safety: "Breathe out as you push. Step closer to make it easier."
+      },
+      {
+        id: "q_db_press", slot: "push", name: "Overhead Press", attr: "strength", xp: 30, equip: "Two 15 lb dumbbells",
+        who: { chris: [2, 4], hannah: [3, 4] }, reps: [6, 10, 14, 16],
+        purpose: "Shoulder strength for lifting, reaching, and keeping your guard up.",
+        steps: [
+          "Hold the dumbbells at shoulder height with palms facing in.",
+          "Squeeze your glutes and press straight overhead.",
+          "Lower with control to your shoulders."
+        ],
+        safety: "Exhale as you press. Stop if you have to arch your lower back to finish."
+      },
+
+      {
+        id: "q_db_rdl", slot: "hinge", name: "Romanian Deadlifts", attr: "strength", xp: 30, equip: "Two 15 lb dumbbells",
+        who: { chris: [1, 4], hannah: [2, 4] }, reps: [8, 12, 15, 16],
+        purpose: "Hamstring and back strength for picking things up safely.",
+        steps: [
+          "Stand tall with the dumbbells in front of your thighs and knees soft.",
+          "Push your hips straight back until you feel a hamstring stretch.",
+          "Squeeze your glutes to stand up."
+        ],
+        safety: "Inhale back, exhale up. Keep your spine long and the weights close to your legs."
+      },
+      {
+        id: "q_glute_bridge", slot: "hinge", name: "Glute Bridges", attr: "strength", xp: 25, equip: "Bodyweight",
+        who: { chris: [1, 2], hannah: [1, 4] }, reps: [10, 12, 15, 18],
+        purpose: "Wakes up the hips and takes strain off the lower back.",
+        steps: [
+          "Lie on your back with knees bent and feet flat, hip width apart.",
+          "Press through your heels and lift your hips until your body is straight from shoulders to knees.",
+          "Pause for a moment, then lower slowly."
+        ],
+        safety: "Exhale as you lift. Lift from your glutes, not by arching your back."
+      },
+      {
+        id: "q_hip_hinge", slot: "hinge", name: "Standing Hip Hinges", attr: "strength", xp: 25, equip: "Bodyweight",
+        who: { chris: [1, 1], hannah: [1, 2] }, reps: [8, 12, 15, 18],
+        purpose: "Learns the bend-from-the-hips pattern before adding weight.",
+        steps: [
+          "Stand with hands on your hips and knees slightly bent.",
+          "Slide your hips back as if closing a car door behind you.",
+          "Stand tall by squeezing your glutes."
+        ],
+        safety: "Move slowly and keep your back flat. Exhale as you stand."
+      },
+      {
+        id: "q_single_bridge", slot: "hinge", name: "Single-Leg Glute Bridges", attr: "strength", xp: 30, equip: "Bodyweight",
+        who: { chris: [3, 4], hannah: [3, 4] }, reps: [4, 6, 8, 8], perSide: true,
+        purpose: "Evens out hip strength from side to side.",
+        steps: [
+          "Lie on your back with one foot flat and the other leg raised.",
+          "Press through the planted heel and lift with hips level.",
+          "Lower slowly and finish one side before switching."
+        ],
+        safety: "Exhale as you lift. Use both feet if your hamstring cramps."
+      },
+
+      {
+        id: "q_band_pullapart", slot: "pull", name: "Band Pull-Aparts", attr: "strength", xp: 25, equip: "Resistance band",
+        who: { chris: [1, 4], hannah: [1, 4] }, reps: [8, 12, 15, 16],
+        purpose: "Better posture and more durable shoulders.",
         steps: [
           "Hold the band at shoulder height with straight arms, hands just past shoulder width.",
           "Pull the band apart until it touches your chest.",
-          "Pause for 1 second, then return with control."
+          "Pause briefly, then return with control."
         ],
         safety: "Check the band for tears first. Keep ribs down and exhale as the band opens."
       },
       {
-        id: "q_core_plank",
-        name: "Braced Forearm Planks (3 x 35 sec)",
-        category: "core",
-        attr: "vitality",
-        xp: 25,
-        equip: "Bodyweight",
-        purpose: "Absorb shoves and transfer power without leaking force.",
+        id: "q_band_row", slot: "pull", name: "Band Rows", attr: "strength", xp: 25, equip: "Resistance band",
+        who: { chris: [1, 4], hannah: [1, 4] }, reps: [10, 12, 15, 16],
+        purpose: "Pulling strength and posture to balance out all the pushing.",
+        steps: [
+          "Sit and loop the band around your feet, or anchor it at chest height.",
+          "Pull your elbows back near your ribs and squeeze your shoulder blades together.",
+          "Let the band return slowly."
+        ],
+        safety: "Test the anchor and check the band for tears. Avoid shrugging, and exhale as you pull."
+      },
+      {
+        id: "q_db_row", slot: "pull", name: "One-Arm Dumbbell Rows", attr: "strength", xp: 30, equip: "One 15 lb dumbbell",
+        who: { chris: [2, 4], hannah: [3, 4] }, reps: [4, 6, 8, 8], perSide: true,
+        purpose: "Builds a strong back and grip one side at a time.",
+        steps: [
+          "Brace one hand on a chair or bench with your back flat.",
+          "Pull the dumbbell toward your hip.",
+          "Lower until your arm is long, and finish one side before switching."
+        ],
+        safety: "Exhale as you pull. Do not twist your torso to lift the weight."
+      },
+
+      {
+        id: "q_dead_bug", slot: "core", name: "Dead Bugs", attr: "vitality", xp: 25, equip: "Bodyweight",
+        who: { chris: [1, 4], hannah: [1, 4] }, reps: [4, 6, 8, 8], perSide: true,
+        purpose: "Gentle core control that is easy on the back.",
+        steps: [
+          "Lie on your back with arms up and knees bent over your hips.",
+          "Slowly lower one arm and the opposite leg toward the floor.",
+          "Return to the start and switch sides."
+        ],
+        safety: "Exhale as you reach. Shorten the movement if your lower back lifts off the floor."
+      },
+      {
+        id: "q_bird_dog", slot: "core", name: "Bird Dogs", attr: "vitality", xp: 25, equip: "Bodyweight",
+        who: { chris: [1, 2], hannah: [1, 3] }, reps: [4, 6, 8, 8], perSide: true,
+        purpose: "Balance and back support with low effort on the joints.",
+        steps: [
+          "Start on hands and knees with a flat back.",
+          "Reach one arm forward and the opposite leg back.",
+          "Pause, return with control, and switch sides."
+        ],
+        safety: "Breathe steadily and keep hips level. Put a towel under your knees if needed."
+      },
+      {
+        id: "q_core_balance", slot: "core", name: "Single-Leg Balance", attr: "vitality", xp: 25, equip: "Bodyweight",
+        who: { chris: [1, 4], hannah: [1, 4] }, hold: [12, 18, 24, 25], perSide: true,
+        purpose: "Stay upright when you are bumped, turned, or on bad footing.",
+        steps: [
+          "Stand on one leg with a soft knee and your foot gripping the floor.",
+          "Keep hips level and eyes on a fixed point.",
+          "When that is easy, turn your head slowly from side to side."
+        ],
+        safety: "Stay within reach of a wall and breathe slowly through your nose."
+      },
+      {
+        id: "q_core_plank", slot: "core", name: "Forearm Planks", attr: "vitality", xp: 25, equip: "Bodyweight",
+        who: { chris: [1, 4], hannah: [2, 4] }, hold: [20, 30, 45, 50],
+        purpose: "A steady trunk that absorbs bumps and transfers power.",
         steps: [
           "Place forearms flat under your shoulders and straighten your legs.",
           "Squeeze glutes and quads and brace your midsection.",
           "Hold a flat line from head to heels."
         ],
-        safety: "Do not hold your breath. Stop the set immediately if your hips sag."
+        safety: "Keep breathing. End the set when your hips sag, or drop to your knees to finish it."
       },
+
       {
-        id: "q_core_balance",
-        name: "Single-Leg Balance Holds (3 x 30 sec per side)",
-        category: "core",
-        attr: "vitality",
-        xp: 25,
-        equip: "Bodyweight",
-        purpose: "Stay upright when you are bumped, turned, or standing on bad footing.",
+        id: "q_db_carry", slot: "carry", name: "Farmer Carries", attr: "strength", xp: 30, equip: "Two 15 lb dumbbells",
+        who: { chris: [4, 4], hannah: [4, 4] }, hold: [45, 45, 45, 45],
+        purpose: "Grip, posture, and bracing while you move under load.",
         steps: [
-          "Stand on one leg with a soft knee and your foot gripping the floor.",
-          "Keep hips level and eyes on a fixed point.",
-          "When that is easy, turn your head slowly side to side while holding."
+          "Hold a dumbbell in each hand with shoulders down and back.",
+          "Walk in a straight line with short, controlled steps.",
+          "Do not lean or let the weights swing."
         ],
-        safety: "Stand within reach of a wall. Breathe slowly through your nose."
+        safety: "Breathe steadily and keep your chin level. Clear the floor first."
       },
       {
-        id: "q_shadowbox",
-        name: "Boxing Footwork and Shadowboxing (4 x 2 min)",
-        category: "boxing",
-        attr: "warfare",
-        xp: 40,
-        equip: "Hand Wraps / Gloves (optional)",
-        purpose: "Composure under pressure and repeatable arm endurance.",
+        id: "q_suitcase_carry", slot: "carry", name: "Suitcase Carries", attr: "strength", xp: 30, equip: "One 15 lb dumbbell",
+        who: { chris: [4, 4], hannah: [4, 4] }, hold: [24, 24, 24, 24], perSide: true,
+        purpose: "Side strength that keeps you upright with an uneven load.",
         steps: [
-          "Set a balanced stance with knees softly bent and hands at your chin.",
-          "Throw crisp jabs, crosses, and slips while stepping laterally around the room.",
-          "Rest 60 seconds between rounds and let your heart rate drop."
+          "Hold one dumbbell at your side like a suitcase.",
+          "Walk tall without tipping toward or away from the weight.",
+          "Switch hands and repeat."
         ],
-        safety: "Exhale on each punch and snap hands back to your chin. Do not throw wild haymakers cold."
+        safety: "Breathe steadily and take short steps. Clear the floor first."
       },
+
       {
-        id: "q_punch_bursts",
-        name: "Jab-Cross Bursts (6 x 30 sec / 90 sec rest)",
-        category: "boxing",
-        attr: "warfare",
-        xp: 40,
-        equip: "Wraps / Gloves, Bag Optional",
-        purpose: "Repeat hard output, recover, and go again instead of emptying the tank once.",
+        id: "q_easy_walk", slot: "cardio", name: "Easy Walk", attr: "vitality", xp: 40, equip: "Walking shoes",
+        who: { chris: [1, 1], hannah: [1, 1] }, plan: [{ min: 15 }],
+        purpose: "Builds the habit and the aerobic base without wearing you out.",
         steps: [
-          "Wrap your hands. Wear gloves if you are hitting a bag, or punch the air.",
-          "Work steady jab-cross combinations for 30 seconds at a pace you can repeat.",
-          "Return to your stance after every combination, then rest 90 seconds."
+          "Pick a flat route and start slowly.",
+          "Keep a pace where you could hold a full conversation.",
+          "Finish feeling like you could have kept going."
         ],
-        safety: "Keep wrists straight on impact. Exhale on punches and use long exhales during rest."
+        safety: "Breathe naturally. Go indoors if sidewalks are icy, and slow down if you cannot chat."
       },
       {
-        id: "q_stairs_burst",
-        name: "Stair or High-Knee Bursts (6 x 30 sec / 60 sec rest)",
-        category: "intervals",
-        attr: "warfare",
-        xp: 35,
-        equip: "Bodyweight / Stairs",
-        purpose: "Raise your short-burst ceiling so you are not gassed in seconds.",
+        id: "q_split_walk", slot: "cardio", name: "Two Short Walks", attr: "vitality", xp: 40, equip: "Walking shoes",
+        who: { chris: [1, 2], hannah: [1, 2] }, plan: [{ walks: [2, 8] }, { walks: [2, 12] }],
+        purpose: "The same aerobic work on days without one free block.",
         steps: [
-          "Move briskly up stairs or perform fast marching high knees for 30 seconds.",
-          "Walk slowly and recover for a full 60 seconds before the next round."
+          "Walk after two different meals.",
+          "Keep an even, comfortable pace with relaxed shoulders.",
+          "Check this off after the second walk."
         ],
-        safety: "Stop before you feel dizzy or your form gets sloppy. Prioritize controlled footing and use the rail."
+        safety: "Start slowly if you are full. Choose an indoor route in ice or extreme cold."
       },
       {
-        id: "q_getups",
-        name: "Floor Get-Ups (5 x 30 sec / 60 sec rest)",
-        category: "intervals",
-        attr: "warfare",
-        xp: 35,
-        equip: "Bodyweight",
-        purpose: "Get off the ground quickly and in balance, even when you are tired.",
+        id: "q_indoor_march", slot: "cardio", name: "Indoor March", attr: "vitality", xp: 40, equip: "Bodyweight",
+        who: { chris: [1, 1], hannah: [1, 1] }, plan: [{ min: 15 }],
+        purpose: "Low-impact cardio for bad weather or a busy evening.",
         steps: [
+          "Put on music or a show and march in place at an easy pace.",
+          "Swing your arms and keep your steps soft.",
+          "Add side steps now and then to stay loose."
+        ],
+        safety: "Stay at a pace where you can chat. Hold a counter if you need balance."
+      },
+      {
+        id: "q_steady_walk", slot: "cardio", name: "Steady Walk", attr: "vitality", xp: 45, equip: "Walking shoes",
+        who: { chris: [2, 2], hannah: [2, 2] }, plan: [null, { min: 25 }],
+        purpose: "Extends your aerobic base with a longer continuous effort.",
+        steps: [
+          "Ease in for the first few minutes.",
+          "Settle into a steady pace that feels warm but comfortable.",
+          "Keep posture tall and arms swinging."
+        ],
+        safety: "You should still be able to speak in sentences. Go indoors if it is icy."
+      },
+      {
+        id: "q_walk_intervals", slot: "cardio", name: "Light Walking Intervals", attr: "vitality", xp: 45, equip: "Walking shoes",
+        who: { chris: [2, 2], hannah: [2, 2] }, plan: [null, { warm: 5, rounds: 8, work: 60, rest: 60, cool: 4 }],
+        purpose: "Introduces harder efforts without any impact.",
+        steps: [
+          "Warm up with an easy walk.",
+          "Walk briskly for each work interval, then return to an easy pace.",
+          "Finish with an easy walk."
+        ],
+        safety: "Brisk means breathing harder, not gasping. Skip a round if you need to."
+      },
+      {
+        id: "q_shadowbox", slot: "cardio", name: "Shadowboxing Rounds", attr: "warfare", xp: 50, equip: "Hand wraps, gloves optional",
+        who: { chris: [2, 4], hannah: [3, 4] },
+        plan: [null, { warm: 5, rounds: 8, work: 60, rest: 60, cool: 4 }, { warm: 6, rounds: 7, work: 120, rest: 60, cool: 3 }, { warm: 5, rounds: 12, work: 120, rest: 30, cool: 5 }],
+        purpose: "Footwork, composure, and arm endurance.",
+        steps: [
+          "Warm up with an easy walk or march.",
+          "Set a balanced stance with knees soft and hands at your chin.",
+          "Throw crisp jabs, crosses, and slips while stepping around the room.",
+          "Walk slowly between rounds and at the end."
+        ],
+        safety: "Exhale on each punch and snap your hands back to your chin. Do not throw hard while cold."
+      },
+      {
+        id: "q_zone2_walk", slot: "cardio", name: "Brisk Zone 2 Walk", attr: "vitality", xp: 50, equip: "Walking shoes",
+        who: { chris: [3, 4], hannah: [3, 4] }, plan: [null, null, { min: 30 }, { min: 40 }],
+        purpose: "The aerobic base that helps you cover ground and recover between efforts.",
+        steps: [
+          "Ease in for the first few minutes.",
+          "Hold a brisk pace where you feel warm but can still talk in sentences.",
+          "Keep posture tall and arms swinging."
+        ],
+        safety: "Breathe through your nose if you can. Use a treadmill if sidewalks are icy."
+      },
+      {
+        id: "q_punch_bursts", slot: "cardio", name: "Jab-Cross Bursts", attr: "warfare", xp: 50, equip: "Wraps and gloves, bag optional",
+        who: { chris: [3, 4], hannah: [3, 4] },
+        plan: [null, null, { warm: 8, rounds: 8, work: 30, rest: 90, cool: 6 }, { warm: 10, rounds: 16, work: 30, rest: 45, cool: 10 }],
+        purpose: "Go hard, recover, and go again instead of emptying the tank once.",
+        steps: [
+          "Warm up with an easy walk. Wrap your hands, and wear gloves if you hit a bag.",
+          "Work steady jab-cross combinations at a pace you can repeat.",
+          "Return to your stance after every combination, then rest.",
+          "Finish with an easy walk."
+        ],
+        safety: "Keep wrists straight on impact. Exhale on punches and take long exhales during rest."
+      },
+      {
+        id: "q_stairs_burst", slot: "cardio", name: "Stair Bursts", attr: "warfare", xp: 50, equip: "Stairs",
+        who: { chris: [3, 4], hannah: [3, 4] },
+        plan: [null, null, { warm: 8, rounds: 10, work: 30, rest: 60, cool: 7 }, { warm: 10, rounds: 15, work: 40, rest: 40, cool: 10 }],
+        purpose: "Raises your short-burst ceiling so climbs stop leaving you winded.",
+        steps: [
+          "Warm up with an easy walk.",
+          "Climb briskly for each work interval, or march with high knees.",
+          "Walk down slowly and recover before the next round.",
+          "Finish with an easy walk."
+        ],
+        safety: "Use the rail and place your whole foot. Stop if you feel dizzy or your steps get sloppy."
+      },
+      {
+        id: "q_getups", slot: "cardio", name: "Floor Get-Ups", attr: "warfare", xp: 50, equip: "Bodyweight, mat optional",
+        who: { chris: [3, 4], hannah: [4, 4] },
+        plan: [null, null, { warm: 8, rounds: 10, work: 30, rest: 60, cool: 7 }, { warm: 10, rounds: 16, work: 30, rest: 45, cool: 10 }],
+        purpose: "Get off the ground quickly and in balance, even when tired.",
+        steps: [
+          "Warm up with an easy walk.",
           "Lower to the floor with control: one knee, then hands, then hip.",
-          "Post one hand, bring a foot under you, and stand into a balanced stance.",
-          "Alternate sides at a smooth pace for 30 seconds, then rest for 60."
+          "Post one hand, bring a foot under you, and stand. Alternate sides at a smooth pace.",
+          "Finish with an easy walk."
         ],
-        safety: "Exhale as you stand. Slow down if you feel lightheaded, and use a mat for your knees."
+        safety: "Exhale as you stand. Slow down if you feel lightheaded, and pad your knees."
       },
+
       {
-        id: "q_nasal_reset",
-        name: "Post-Effort Nasal Breathing Reset (5 min)",
-        category: "breathing",
-        attr: "vitality",
-        xp: 20,
-        equip: "None",
-        purpose: "Practice settling your heart rate and thinking clearly after stress.",
+        id: "q_nasal_reset", slot: "breathing", name: "Nasal Breathing Reset", attr: "vitality", xp: 20, equip: "None",
+        who: { chris: [1, 4], hannah: [1, 4] }, plan: [{ min: 3 }, { min: 3 }, { min: 5 }, { min: 5 }],
+        purpose: "Brings your heart rate down and helps you leave the session calm.",
         steps: [
-          "Stand tall with hands at your sides or resting softly on your ribs.",
-          "Inhale slowly through your nose for 4 seconds, pause 1 second, exhale slowly for 6 seconds.",
+          "Stand or sit tall with your hands resting on your ribs.",
+          "Inhale through your nose for 4 seconds, then exhale slowly for 6 seconds.",
           "Repeat until your pulse feels settled."
         ],
         safety: "Never force a breath hold. Return to normal breathing if you feel lightheaded."
       },
       {
-        id: "q_box_breath",
-        name: "Seated Box Breathing (5 min)",
-        category: "breathing",
-        attr: "vitality",
-        xp: 20,
-        equip: "None",
-        purpose: "Build a calm, repeatable rhythm you can fall back on under pressure.",
+        id: "q_box_breath", slot: "breathing", name: "Seated Box Breathing", attr: "vitality", xp: 20, equip: "None",
+        who: { chris: [1, 4], hannah: [1, 4] }, plan: [{ min: 3 }, { min: 3 }, { min: 5 }, { min: 5 }],
+        purpose: "A calm, repeatable rhythm you can fall back on under pressure.",
         steps: [
           "Sit tall with both feet flat and shoulders relaxed.",
           "Inhale 4 seconds, hold 4 seconds, exhale 4 seconds, hold 4 seconds.",
-          "Keep each breath quiet and repeat for 5 minutes."
+          "Keep each breath quiet."
         ],
-        safety: "Stay seated and never do this in water or while driving. Shorten or skip the holds if lightheaded."
+        safety: "Stay seated, and never do this in water or while driving. Skip the holds if lightheaded."
       },
+
       {
-        id: "q_zone2_walk",
-        name: "Brisk Zone 2 Walk (30 min)",
-        category: "walk",
-        attr: "vitality",
-        xp: 30,
-        equip: "Walking Shoes",
-        purpose: "The aerobic base that lets you cover ground and recover between efforts.",
-        steps: [
-          "Walk at a steady pace where you feel warm but can still talk in sentences.",
-          "Keep posture tall and arms swinging naturally."
-        ],
-        safety: "Breathe through your nose if you can. Walk indoors or on a treadmill if sidewalks are icy."
-      },
-      {
-        id: "q_split_walk",
-        name: "Two After-Meal Walks (2 x 15 min)",
-        category: "walk",
-        attr: "vitality",
-        xp: 30,
-        equip: "Walking Shoes",
-        purpose: "Build the same aerobic base on days without a free half hour.",
-        steps: [
-          "Walk for 15 minutes after two different meals.",
-          "Keep a brisk, even pace with relaxed shoulders."
-        ],
-        safety: "Start easy if you are full, and breathe steadily. Choose an indoor route in ice or extreme cold."
-      },
-      {
-        id: "q_protein_anchor",
-        name: "Hit Daily Protein Anchor",
-        category: "nutrition",
-        attr: "nourishment",
-        xp: 30,
-        equip: "Rations Ledger",
-        purpose: "Preserve strength and stay full in a calorie deficit.",
+        id: "q_protein_anchor", slot: "daily", name: "Hit Your Protein Target", attr: "nourishment", xp: 30, equip: "Rations Ledger",
+        who: { chris: [1, 4], hannah: [1, 4] }, dose: "Reach today's protein total",
+        purpose: "Protein helps you keep and build muscle, and it keeps you full.",
         steps: [
           "Log every meal in the Rations tab.",
-          "Build each meal around lean meat, eggs, Greek yogurt, or a protein shake.",
+          "Build each meal around lean meat, eggs, Greek yogurt, beans, or a protein shake.",
           "Check this off when your protein total reaches today's target."
         ],
         safety: "Eat slowly, spread protein across the day, and drink water with meals."
+      },
+      {
+        id: "q_protein_meals", slot: "daily", name: "Protein at Three Meals", attr: "nourishment", xp: 30, equip: "Kitchen",
+        who: { chris: [1, 4], hannah: [1, 4] }, dose: "One protein source at each meal",
+        purpose: "Spreading protein out makes the daily target much easier to reach.",
+        steps: [
+          "Choose the protein first when you plan each meal.",
+          "Aim for a palm-sized portion or more.",
+          "Check this off after your third meal."
+        ],
+        safety: "Eat at a relaxed pace and stop when you are comfortably full."
+      },
+      {
+        id: "q_log_meals", slot: "daily", name: "Log Every Meal", attr: "nourishment", xp: 30, equip: "Rations Ledger",
+        who: { chris: [1, 4], hannah: [1, 4] }, dose: "Everything you eat today, including drinks and snacks",
+        purpose: "An honest log shows you what to adjust, with no guesswork.",
+        steps: [
+          "Log each meal right after you eat it.",
+          "Use the portion buttons when the serving was smaller or larger than usual.",
+          "Check this off after your last meal."
+        ],
+        safety: "An estimate is good enough. The log is for information, not for judgment."
       }
     ];
 
     const TITLES = [
-      { level: 1, name: "Peasant Recruit" },
-      { level: 5, name: "Mill Guard" },
-      { level: 15, name: "Town Watchman" },
-      { level: 35, name: "Squire" },
-      { level: 70, name: "Man-at-Arms" },
-      { level: 120, name: "Master of Arms" }
+      { level: 1, name: "Fresh Start" },
+      { level: 5, name: "Regular" },
+      { level: 15, name: "Contender" },
+      { level: 35, name: "Headliner" },
+      { level: 70, name: "Heavyweight" },
+      { level: 120, name: "Local Legend" }
     ];
 
     const ATTRS = ["vitality", "strength", "warfare", "nourishment"];
     const ATTR_STEP = 0.25;
     const HISTORY_LIMIT = 300;
+    const WORKOUT_LIMIT = 400;
 
     let lastIssuedId = 0;
     let toastTimer = null;
     let returnFocusEl = null;
     let mealPortion = 1;
     let mealSource = "Home";
+    let tierModalMode = "strength";
     let state = loadState();
 
     /* Helpers */
 
     function byId(id) { return document.getElementById(id); }
+    function me() { return state.profiles[state.active]; }
+    function myName() { return PROFILES[state.active].name; }
 
     function esc(value) {
       return String(value).replace(/[&<>"']/g, c => (
@@ -951,17 +1126,26 @@
       return value !== null && value !== "" && Number.isFinite(n) ? n : fallback;
     }
 
+    function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
     // Local calendar day, so the ledger turns over at local midnight and not at UTC midnight.
     function dayKey(date) {
       const d = date || new Date();
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
 
-    function timeNow() {
-      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    // Weeks run Monday to Sunday.
+    function weekStart() {
+      const d = new Date();
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return dayKey(d);
     }
 
-    // Timestamp based and always increasing, so ids stay unique and still reveal their day.
+    function timeNow() {
+      return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    // Timestamp based and always increasing, so ids stay unique and sort by time.
     function newId() {
       lastIssuedId = Math.max(Date.now(), lastIssuedId + 1);
       return lastIssuedId;
@@ -973,38 +1157,69 @@
       toastTimer = setTimeout(() => { byId("toast").textContent = ""; }, 2600);
     }
 
+    /* Drill dosage and time math */
+
+    function clock(sec) {
+      return sec < 60 || sec % 60 ? sec + " sec" : sec / 60 + " min";
+    }
+
+    // Turns a library drill into the text and the seconds it takes at a given tier.
+    function prescribe(drill, tier) {
+      if (drill.dose) return { dose: drill.dose, sec: 0 };
+      if (drill.plan) {
+        const p = drill.plan[tier - 1];
+        if (p.min) return { dose: p.min + " min", sec: p.min * 60 };
+        if (p.walks) return { dose: p.walks[0] + " x " + p.walks[1] + " min", sec: p.walks[0] * p.walks[1] * 60 };
+        return {
+          dose: p.warm + " min warm-up, " + p.rounds + " x " + clock(p.work) + " work and " + clock(p.rest) + " easy, " + p.cool + " min cool-down",
+          sec: (p.warm + p.cool) * 60 + p.rounds * (p.work + p.rest)
+        };
+      }
+      const [sets, rest] = SET_PLAN[SLOT_PLAN[drill.slot]][tier - 1];
+      const amount = drill.reps ? drill.reps[tier - 1] : drill.hold[tier - 1];
+      const work = amount * (drill.reps ? 3 : 1) * (drill.perSide ? 2 : 1);
+      return {
+        dose: sets + " x " + amount + (drill.reps ? " reps" : " sec") + (drill.perSide ? " per side" : "") + ", " + rest + " sec rest",
+        sec: SETUP_SEC + sets * work + (sets - 1) * rest
+      };
+    }
+
+    function sessionMinutes(mode, quests) {
+      const sec = quests.reduce((t, q) => t + q.sec, mode === "strength" ? WARMUP_SEC : 0);
+      return Math.round(sec / 60);
+    }
+
     /* Persistence */
 
-    function defaultState() {
+    function defaultProfile(id) {
+      const d = PROFILES[id];
       return {
         day: dayKey(),
-        dayMode: "strength",
+        mode: "strength",
         xp: 0,
-        weight: 240,
-        goalWeight: 190,
+        weight: d.weight,
+        goalWeight: d.goalWeight,
+        targets: JSON.parse(JSON.stringify(d.targets)),
+        targetsSet: d.targetsSet,
+        // since: only workouts logged after this id count toward the next tier.
+        // promptAt: the count at which the level up sheet opens next.
+        tiers: {
+          strength: { level: d.tiers.strength, since: 0, promptAt: WORKOUTS_PER_TIER },
+          conditioning: { level: d.tiers.conditioning, since: 0, promptAt: WORKOUTS_PER_TIER }
+        },
         attrs: { vitality: 1, strength: 1, warfare: 1, nourishment: 1 },
-        quests: [],
+        boards: { strength: [], conditioning: [], daily: [], carried: [] },
+        recent: [],
+        workouts: [],
         meals: [],
         history: []
       };
     }
 
-    // Accepts saved data from any version and fills in or drops anything malformed.
-    function normalizeState(raw) {
-      const s = Object.assign(defaultState(), raw);
-      const attrs = raw.attrs || {};
-      s.attrs = {};
-      ATTRS.forEach(k => { s.attrs[k] = Math.max(1, num(attrs[k], 1)); });
-      s.xp = Math.max(0, num(raw.xp, 0));
-      s.weight = num(raw.weight, 240);
-      s.goalWeight = num(raw.goalWeight, 190);
-      // Earlier saves used "regular" for what is now "strength". Unknown values land there too.
-      if (s.dayMode === "regular" || !Object.prototype.hasOwnProperty.call(DAY_MODES, s.dayMode)) s.dayMode = "strength";
+    function list(v) { return Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []; }
 
-      const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []);
-      s.quests = list(raw.quests).filter(q => ATTRS.includes(q.attr));
-      s.quests.forEach(q => { q.xp = num(q.xp, 0); });
-      s.meals = list(raw.meals).map(m => ({
+    function cleanMeals(v) {
+      return list(v).map(m => ({
         id: num(m.id, 0),
         name: String(m.name || "Meal"),
         kcal: num(m.kcal, 0),
@@ -1012,55 +1227,136 @@
         portion: num(m.portion, 1),
         source: String(m.source || "Home")
       }));
-      s.history = list(raw.history);
-      if (typeof raw.day !== "string") {
-        // Saves from before daily rollover: meal ids are timestamps, so drop meals from past days.
-        s.meals = s.meals.filter(m => dayKey(new Date(m.id)) === s.day);
-        s.quests = s.quests.filter(q => dayKey(new Date(num(String(q.id).split("_").slice(-2)[0], 0))) === s.day);
-      }
-      return s;
     }
 
-    function importLegacy(old) {
+    // Fills in or drops anything malformed.
+    function normalizeProfile(input, id) {
+      const raw = input && typeof input === "object" ? input : {};
+      const p = defaultProfile(id);
+      if (typeof raw.day === "string") p.day = raw.day;
+      if (MODES.includes(raw.mode)) p.mode = raw.mode;
+      p.xp = Math.max(0, num(raw.xp, 0));
+      if (raw.weight !== undefined) p.weight = num(raw.weight, p.weight);
+      if (raw.goalWeight !== undefined) p.goalWeight = num(raw.goalWeight, null);
+      p.targetsSet = Boolean(raw.targetsSet === undefined ? p.targetsSet : raw.targetsSet);
+      const targets = raw.targets || {};
+      const tiers = raw.tiers || {};
+      MODES.forEach(mode => {
+        const t = targets[mode] || {};
+        p.targets[mode].kcal = Math.max(1, num(t.kcal, p.targets[mode].kcal));
+        p.targets[mode].prot = Math.max(1, num(t.prot, p.targets[mode].prot));
+        const r = tiers[mode] || {};
+        p.tiers[mode] = {
+          level: Math.min(MAX_TIER, Math.max(1, Math.round(num(r.level, p.tiers[mode].level)))),
+          since: num(r.since, 0),
+          promptAt: num(r.promptAt, WORKOUTS_PER_TIER)
+        };
+      });
+      const attrs = raw.attrs || {};
+      ATTRS.forEach(k => { p.attrs[k] = Math.max(1, num(attrs[k], 1)); });
+      const boards = raw.boards || {};
+      Object.keys(p.boards).forEach(key => {
+        p.boards[key] = list(boards[key])
+          .filter(q => ATTRS.includes(q.attr) && (q.done || LIBRARY.some(d => d.id === q.baseId)))
+          .map(q => ({
+            id: String(q.id), baseId: String(q.baseId), slot: String(q.slot || ""), name: String(q.name || "Quest"),
+            dose: String(q.dose || ""), equip: String(q.equip || ""), attr: q.attr,
+            xp: num(q.xp, 0), sec: num(q.sec, 0), tier: num(q.tier, 1), done: Boolean(q.done)
+          }));
+      });
+      p.recent = Array.isArray(raw.recent) ? raw.recent.map(String) : [];
+      p.workouts = list(raw.workouts).filter(w => MODES.includes(w.mode)).map(w => ({
+        id: num(w.id, 0), day: String(w.day || ""), mode: w.mode, tier: num(w.tier, 1), min: num(w.min, 0)
+      }));
+      p.meals = cleanMeals(raw.meals);
+      p.history = list(raw.history);
+      return p;
+    }
+
+    // Converts a kcd_fitness_state save into Chris's profile.
+    function migrateSolo(raw) {
+      const p = normalizeProfile({
+        day: raw.day,
+        // The earliest saves used "regular" for what is now "strength". Unknown values land there too.
+        mode: raw.dayMode === "conditioning" ? "conditioning" : "strength",
+        xp: raw.xp,
+        weight: num(raw.weight, undefined),
+        goalWeight: num(raw.goalWeight, undefined),
+        attrs: raw.attrs,
+        meals: raw.meals,
+        history: raw.history
+      }, "chris");
+      // Quests already finished today stay visible and can still be unchecked, but the old
+      // drills have no tier or timing, so they sit apart from the new session.
+      let done = list(raw.quests).filter(q => q.done);
+      if (typeof raw.day !== "string") {
+        // Saves from before daily rollover: ids are timestamps, so keep only today's items.
+        p.meals = p.meals.filter(m => dayKey(new Date(m.id)) === p.day);
+        done = done.filter(q => dayKey(new Date(num(String(q.id).split("_").slice(-2)[0], 0))) === p.day);
+      }
+      p.boards.carried = normalizeProfile({
+        boards: { carried: done.map(q => Object.assign({}, q, { slot: "carried", dose: "Finished before the update", sec: 0 })) }
+      }, "chris").boards.carried;
+      p.history.unshift({ day: dayKey(), ts: timeNow(), kind: "note", text: "Moved your solo records into the duo app" });
+      return p;
+    }
+
+    // Converts the oldest version's save into the kcd_fitness_state shape.
+    function convertLegacy(old) {
       const stats = old.stats || {};
       const attrs = {};
       ATTRS.forEach(k => {
         attrs[k] = 1 + Math.max(0, num(stats[k[0].toUpperCase() + k.slice(1)], 0)) / 100;
       });
-      const rows = v => (Array.isArray(v) ? v.filter(Boolean) : []);
-      const quests = rows(old.questHistory).map(q => ({
+      const quests = list(old.questHistory).map(q => ({
         day: String(q.date || ""), ts: "", kind: "quest", text: "Completed: " + q.title + " (+" + q.xp + " XP)"
       }));
-      const weights = rows(old.weightHistory).map(w => ({
+      const weights = list(old.weightHistory).map(w => ({
         day: String(w.date || ""), ts: "", kind: "weight",
         text: "Weight check-in: " + w.weight + " lbs" + (w.note ? " (" + w.note + ")" : "")
       })).reverse();
-      const imported = normalizeState({
+      return {
         xp: old.totalXp,
         weight: old.currentWeight,
         goalWeight: old.goalWeight,
         attrs,
-        meals: rows(old.meals).map(m => ({ id: m.id, name: m.name, kcal: m.calories, prot: m.protein })),
+        meals: list(old.meals).map(m => ({ id: m.id, name: m.name, kcal: m.calories, prot: m.protein })),
         history: quests.concat(weights).sort((a, b) => b.day.localeCompare(a.day))
-      });
-      imported.history.unshift({ day: dayKey(), ts: timeNow(), kind: "note", text: "Imported records from the earlier ledger" });
-      return imported;
+      };
+    }
+
+    function readKey(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value && typeof value === "object" ? value : null;
+      } catch (e) {
+        return null;
+      }
     }
 
     function loadState() {
-      let raw = null;
-      try {
-        raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeState(JSON.parse(raw));
-      } catch (e) {
-        // Keep a copy of unreadable data instead of silently overwriting it.
-        try { if (raw) localStorage.setItem(STORAGE_KEY + "_backup", raw); } catch (e2) {}
+      const saved = readKey(STORAGE_KEY);
+      if (saved && saved.profiles) {
+        return {
+          active: PROFILE_IDS.includes(saved.active) ? saved.active : "chris",
+          profiles: {
+            chris: normalizeProfile(saved.profiles.chris, "chris"),
+            hannah: normalizeProfile(saved.profiles.hannah, "hannah")
+          }
+        };
       }
       try {
-        const old = localStorage.getItem(LEGACY_KEY);
-        if (old) return importLegacy(JSON.parse(old));
+        // Keep a copy of unreadable data instead of silently overwriting it.
+        const broken = localStorage.getItem(STORAGE_KEY);
+        if (broken) localStorage.setItem(STORAGE_KEY + "_backup", broken);
       } catch (e) {}
-      return defaultState();
+      const fresh = { active: "chris", profiles: { chris: defaultProfile("chris"), hannah: defaultProfile("hannah") } };
+      try {
+        const solo = readKey(SOLO_KEY);
+        const legacy = solo ? null : readKey(LEGACY_KEY);
+        if (solo || legacy) fresh.profiles.chris = migrateSolo(solo || convertLegacy(legacy));
+      } catch (e) {}
+      return fresh;
     }
 
     function saveState() {
@@ -1072,137 +1368,308 @@
     }
 
     function addHistory(kind, text, ref) {
-      state.history.unshift({ day: dayKey(), ts: timeNow(), kind, text, ref });
-      state.history = state.history.slice(0, HISTORY_LIMIT);
+      const p = me();
+      p.history.unshift({ day: dayKey(), ts: timeNow(), kind, text, ref });
+      p.history = p.history.slice(0, HISTORY_LIMIT);
     }
 
     function removeHistory(ref) {
-      state.history = state.history.filter(h => h.ref === undefined || h.ref !== ref);
+      me().history = me().history.filter(h => h.ref === undefined || h.ref !== ref);
     }
 
-    // Starts a clean day when the date changes. Returns true if it did.
+    function allQuests(p) { return Object.values(p.boards).flat(); }
+
+    // Starts a clean day for both people when the date changes. Returns true if it did.
     function rollDay() {
       const today = dayKey();
-      if (state.day === today) return false;
-      const t = totals();
-      const done = state.quests.filter(q => q.done).length;
-      if (state.meals.length || done) {
-        state.history.unshift({
-          day: state.day, ts: "", kind: "summary",
-          text: "Day closed: " + t.kcal + " kcal, " + t.prot + "g protein, " + done + " quests done"
-        });
+      let rolled = false;
+      PROFILE_IDS.forEach(id => {
+        const p = state.profiles[id];
+        if (p.day === today) return;
+        rolled = true;
+        const t = totals(p);
+        const done = allQuests(p).filter(q => q.done).length;
+        if (p.meals.length || done) {
+          p.history.unshift({
+            day: p.day, ts: "", kind: "summary",
+            text: "Day closed: " + t.kcal + " kcal, " + t.prot + "g protein, " + plural(done, "quest") + " done"
+          });
+        }
+        p.recent = allQuests(p).map(q => q.baseId);
+        p.day = today;
+        p.mode = "strength";
+        p.meals = [];
+        p.boards = { strength: [], conditioning: [], daily: [], carried: [] };
+      });
+      if (rolled) {
+        fillAllBoards();
+        saveState();
       }
-      state.day = today;
-      state.dayMode = "strength";
-      state.meals = [];
-      state.quests = [];
-      fillQuests();
-      saveState();
+      return rolled;
+    }
+
+    // For actions aimed at something on screen that vanished at midnight.
+    function rolledOver() {
+      if (!rollDay()) return false;
+      renderAll();
+      showToast("A new day has begun. Fresh quests posted.");
       return true;
     }
 
-    /* Quests */
+    /* Quest boards */
 
-    function getLevelInfo(xp) {
-      const level = Math.floor(xp / 100) + 1;
-      const title = TITLES.filter(t => level >= t.level).pop().name;
-      return { level, inLevel: xp % 100, title };
+    function todaysWorkout(p, mode) {
+      return p.workouts.find(w => w.day === p.day && w.mode === mode);
     }
 
-    // Keeps finished quests, then draws one quest for each category still open in this mode.
-    // Prefers quests that were not just on the board.
-    function fillQuests() {
-      const kept = state.quests.filter(q => q.done);
-      const previous = state.quests.map(q => q.baseId);
-      const drawn = [];
-      DAY_MODES[state.dayMode].pool.forEach(category => {
-        const options = QUEST_LIBRARY.filter(q => q.category === category);
-        if (options.some(o => kept.some(k => k.baseId === o.id))) return;
-        const fresh = options.filter(o => !previous.includes(o.id));
-        const from = fresh.length ? fresh : options;
-        const q = from[Math.floor(Math.random() * from.length)];
-        drawn.push({
-          id: q.id + "_" + newId() + "_0",
-          baseId: q.id,
-          name: q.name,
-          attr: q.attr,
-          xp: q.xp,
-          equip: q.equip,
-          done: false
-        });
+    function drillOptions(profileId, slot, tier) {
+      return LIBRARY.filter(d => {
+        const range = d.who[profileId];
+        return d.slot === slot && tier >= range[0] && tier <= range[1];
       });
-      state.quests = drawn.concat(kept);
-      return drawn.length;
     }
 
-    function setDayMode(mode) {
-      if (!DAY_MODES[mode]) return;
-      const rolled = rollDay();
-      if (state.dayMode === mode) {
-        if (rolled) renderAll();
-        return;
-      }
-      state.dayMode = mode;
-      fillQuests();
-      saveState();
-      renderAll();
-      showToast(DAY_MODES[mode].label + ": targets and quests updated");
+    function makeQuest(drill, tier) {
+      const rx = prescribe(drill, tier);
+      return {
+        id: drill.id + "_" + newId(), baseId: drill.id, slot: drill.slot, name: drill.name, dose: rx.dose,
+        equip: drill.equip, attr: drill.attr, xp: drill.xp, sec: rx.sec, tier, done: false
+      };
+    }
+
+    // Draws one quest for each empty slot, preferring drills not seen recently.
+    function fillBoard(profileId, boardKey, avoid) {
+      const p = state.profiles[profileId];
+      if (MODES.includes(boardKey) && todaysWorkout(p, boardKey)) return;
+      const tier = boardKey === "daily" ? 1 : p.tiers[boardKey].level;
+      const slots = boardKey === "daily" ? ["daily"] : SLOTS[boardKey](tier);
+      const board = p.boards[boardKey];
+      const firstTime = !p.recent.length && !avoid.length;
+      slots.forEach(slot => {
+        if (board.some(q => q.slot === slot)) return;
+        const options = drillOptions(profileId, slot, tier);
+        const fresh = options.filter(d => !avoid.includes(d.id) && !p.recent.includes(d.id));
+        const other = options.filter(d => !avoid.includes(d.id));
+        const from = fresh.length ? fresh : other.length ? other : options;
+        const pick = firstTime ? 0 : Math.floor(Math.random() * from.length);
+        board.push(makeQuest(from[pick], tier));
+      });
+      board.sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
+    }
+
+    function fillAllBoards() {
+      PROFILE_IDS.forEach(id => {
+        const p = state.profiles[id];
+        const carried = p.boards.carried.map(q => q.baseId);
+        MODES.concat("daily").forEach(key => fillBoard(id, key, carried));
+      });
+    }
+
+    // Clears unfinished quests in one mode and draws replacements. Returns how many were cleared.
+    function redrawBoard(mode, avoidCurrent) {
+      const p = me();
+      if (todaysWorkout(p, mode)) return 0;
+      const open = p.boards[mode].filter(q => !q.done);
+      p.boards[mode] = p.boards[mode].filter(q => q.done);
+      fillBoard(state.active, mode, avoidCurrent ? open.map(q => q.baseId) : []);
+      return open.length;
     }
 
     function requestNewQuests() {
-      rollDay();
-      const count = fillQuests();
+      if (rolledOver()) return;
+      const count = redrawBoard(me().mode, true);
       saveState();
       renderAll();
-      showToast(count ? "New quests posted" : "All of today's quests are done");
+      showToast(count ? "New quests posted" : "This workout is already done for today");
+    }
+
+    // Steps through the slot's options in order, so repeated taps show every choice.
+    function swapQuest(id) {
+      if (rolledOver()) return;
+      const p = me();
+      const key = Object.keys(p.boards).find(k => p.boards[k].some(q => q.id === id));
+      if (!key) return;
+      const at = p.boards[key].findIndex(q => q.id === id);
+      const current = p.boards[key][at];
+      if (current.done) return;
+      const options = drillOptions(state.active, current.slot, current.tier);
+      const start = options.findIndex(d => d.id === current.baseId);
+      const onBoard = p.boards[key].map(q => q.baseId);
+      let next = null;
+      for (let i = 1; i <= options.length && !next; i++) {
+        const d = options[(start + i) % options.length];
+        if (!onBoard.includes(d.id)) next = d;
+      }
+      if (!next) {
+        showToast("No other option for this quest");
+        return;
+      }
+      p.boards[key][at] = makeQuest(next, current.tier);
+      saveState();
+      renderAll();
+      focusIn("data-swap", p.boards[key][at].id);
+      showToast("Swapped to " + next.name);
+    }
+
+    function focusIn(attr, id) {
+      const el = document.querySelector("#questList [" + attr + '="' + CSS.escape(id) + '"]');
+      if (el) el.focus({ preventScroll: true });
     }
 
     function setQuestDone(q, done) {
       if (q.done === done) return;
+      const p = me();
       q.done = done;
       const sign = done ? 1 : -1;
-      state.xp = Math.max(0, state.xp + sign * q.xp);
-      state.attrs[q.attr] = Math.max(1, state.attrs[q.attr] + sign * ATTR_STEP);
+      p.xp = Math.max(0, p.xp + sign * q.xp);
+      p.attrs[q.attr] = Math.max(1, p.attrs[q.attr] + sign * ATTR_STEP);
       if (done) addHistory("quest", "Completed: " + q.name + " (+" + q.xp + " XP)", q.id);
       else removeHistory(q.id);
     }
 
-    function toggleQuest(id) {
-      if (rollDay()) {
-        renderAll();
-        showToast("A new day has begun. Fresh quests posted.");
-        return;
+    // Logs or removes today's workout to match the board. Returns the workout if just finished.
+    function syncWorkout(mode) {
+      const p = me();
+      const board = p.boards[mode];
+      const existing = todaysWorkout(p, mode);
+      const complete = board.length > 0 && board.every(q => q.done);
+      if (complete && !existing) {
+        // A board mixed by a mid-session tier change counts at its lowest tier.
+        const w = {
+          id: newId(), day: p.day, mode,
+          tier: Math.min(...board.map(q => q.tier)), min: sessionMinutes(mode, board)
+        };
+        p.workouts.push(w);
+        p.workouts = p.workouts.slice(-WORKOUT_LIMIT);
+        addHistory("workout", MODE_LABEL[mode] + " workout done: Tier " + w.tier + ", about " + w.min + " min", w.id);
+        return w;
       }
-      const q = state.quests.find(item => item.id === id);
-      if (!q) return;
-      setQuestDone(q, !q.done);
-      saveState();
-      renderAll();
-      const box = document.querySelector('[data-quest="' + CSS.escape(id) + '"]');
-      if (box) box.focus({ preventScroll: true });
-      showToast(q.done ? "+" + q.xp + " XP earned" : "Quest reopened");
+      if (!complete && existing) {
+        p.workouts = p.workouts.filter(w => w !== existing);
+        removeHistory(existing.id);
+      }
+      return null;
     }
 
-    function openExplainer(baseId) {
-      const q = QUEST_LIBRARY.find(item => item.id === baseId) || {
-        name: "General Exercise Guide",
-        equip: "Standard",
+    function toggleQuest(id) {
+      if (rolledOver()) return;
+      const p = me();
+      const q = allQuests(p).find(item => item.id === id);
+      if (!q) return;
+      setQuestDone(q, !q.done);
+      const mode = MODES.find(m => p.boards[m].includes(q));
+      const finished = mode ? syncWorkout(mode) : null;
+      saveState();
+      renderAll();
+      focusIn("data-quest", id);
+      if (finished && canLevelUp(mode) && tierCount(mode) >= p.tiers[mode].promptAt) {
+        openLevelUp();
+        return;
+      }
+      showToast(finished ? MODE_LABEL[mode] + " workout complete" : q.done ? "+" + q.xp + " XP earned" : "Quest reopened");
+    }
+
+    function setMode(mode) {
+      const rolled = rollDay();
+      const changed = me().mode !== mode;
+      me().mode = mode;
+      if (changed) saveState();
+      if (changed || rolled) renderAll();
+    }
+
+    function setProfile(id) {
+      rollDay();
+      state.active = id;
+      saveState();
+      renderAll();
+    }
+
+    /* Tiers */
+
+    function tierCount(mode) {
+      const t = me().tiers[mode];
+      return me().workouts.filter(w => w.mode === mode && w.tier === t.level && w.id > t.since).length;
+    }
+
+    function canLevelUp(mode) {
+      return me().tiers[mode].level < MAX_TIER && tierCount(mode) >= WORKOUTS_PER_TIER;
+    }
+
+    function setTier(mode, level) {
+      const p = me();
+      if (p.tiers[mode].level === level) return;
+      p.tiers[mode] = { level, since: newId(), promptAt: WORKOUTS_PER_TIER };
+      const doneToday = todaysWorkout(p, mode);
+      redrawBoard(mode, false);
+      // Dropping from Tier 4 mid-session can leave only finished quests on the board.
+      syncWorkout(mode);
+      addHistory("tier", MODE_LABEL[mode] + " set to Tier " + level);
+      saveState();
+      renderAll();
+      showToast(MODE_LABEL[mode] + " Tier " + level + (doneToday ? " starts with your next workout" : " is ready"));
+    }
+
+    function openTierModal(mode) {
+      tierModalMode = mode;
+      const level = me().tiers[mode].level;
+      byId("tierTitle").textContent = MODE_LABEL[mode] + " tier for " + myName();
+      byId("tierOptions").innerHTML = TIER_INFO[mode].map((t, i) => `
+        <button type="button" class="tier-option" data-tier="${i + 1}" aria-pressed="${i + 1 === level}">
+          <div class="row"><strong>Tier ${i + 1}</strong><span class="num">${t.total}</span></div>
+          <div class="muted">${t.text}</div>
+        </button>`).join("");
+      openModal("tierModal");
+    }
+
+    function openLevelUp() {
+      const mode = me().mode;
+      const level = me().tiers[mode].level;
+      if (!canLevelUp(mode)) return;
+      const next = TIER_INFO[mode][level];
+      byId("levelTitle").textContent = "Ready for " + MODE_LABEL[mode] + " Tier " + (level + 1) + "?";
+      byId("levelText").textContent =
+        "You finished " + tierCount(mode) + " workouts at Tier " + level + ". Tier " + (level + 1) + " runs " + next.total + ": " +
+        next.text[0].toLowerCase() + next.text.slice(1) + ". You can change tiers any time.";
+      byId("levelStay").textContent = "Stay at Tier " + level;
+      byId("levelGo").textContent = "Go to Tier " + (level + 1);
+      openModal("levelModal");
+    }
+
+    function acceptLevelUp() {
+      closeModal("levelModal");
+      const mode = me().mode;
+      setTier(mode, Math.min(MAX_TIER, me().tiers[mode].level + 1));
+    }
+
+    // Asks again after five more workouts. The Level up button stays available meanwhile.
+    function declineLevelUp() {
+      const mode = me().mode;
+      me().tiers[mode].promptAt = tierCount(mode) + WORKOUTS_PER_TIER;
+      saveState();
+      closeModal("levelModal");
+    }
+
+    function openExplainer(id) {
+      const q = allQuests(me()).find(item => item.id === id);
+      if (!q) return;
+      const d = LIBRARY.find(item => item.id === q.baseId) || {
         purpose: "Safe, controlled movement.",
         steps: ["Warm up briefly before starting.", "Control the movement and keep posture tall."],
         safety: "Breathe consistently and stop if you feel sharp pain."
       };
       byId("expTitle").textContent = q.name;
-      byId("expEquip").textContent = q.equip;
-      byId("expPurpose").textContent = q.purpose;
-      byId("expSteps").innerHTML = q.steps.map(s => "<li>" + esc(s) + "</li>").join("");
-      byId("expSafety").textContent = q.safety;
+      byId("expDose").textContent = q.dose;
+      byId("expEquip").textContent = "Equipment: " + q.equip;
+      byId("expPurpose").textContent = d.purpose;
+      byId("expSteps").innerHTML = d.steps.map(s => "<li>" + esc(s) + "</li>").join("");
+      byId("expSafety").textContent = d.safety;
       openModal("explainerModal");
     }
 
     /* Rations */
 
-    function totals() {
-      return state.meals.reduce((t, m) => ({ kcal: t.kcal + m.kcal, prot: t.prot + m.prot }), { kcal: 0, prot: 0 });
+    function totals(p) {
+      return p.meals.reduce((t, m) => ({ kcal: t.kcal + m.kcal, prot: t.prot + m.prot }), { kcal: 0, prot: 0 });
     }
 
     function readMealForm() {
@@ -1212,6 +1679,7 @@
 
     function openMealModal() {
       ["mealName", "mealBaseKcal", "mealBaseProt"].forEach(id => { byId(id).value = ""; });
+      byId("mealModalTitle").textContent = "Log Meal for " + myName();
       setPortion(1);
       setSource("Home");
       openModal("mealModal");
@@ -1240,22 +1708,21 @@
     function updateMealPreview() {
       const m = readMealForm();
       byId("mealError").textContent = "";
-      byId("mealPreview").textContent =
-        "Final Entry: " + m.kcal + " kcal | " + m.prot + "g protein | " + mealPortion + "x | " + mealSource;
+      byId("mealPreview").textContent = m.kcal + " kcal, " + m.prot + "g protein (" + mealPortion + "x, " + mealSource + ")";
     }
 
     function saveMeal(event) {
-      if (event) event.preventDefault();
+      event.preventDefault();
       const m = readMealForm();
       if (!m.kcal && !m.prot) {
-        byId("mealError").textContent = "Enter calories or protein before adding this entry.";
+        byId("mealError").textContent = "Enter calories or protein before adding this meal.";
         byId("mealBaseKcal").focus();
         return;
       }
       rollDay();
       const name = byId("mealName").value.trim() || "Meal";
       const id = newId();
-      state.meals.push({ id, name, kcal: m.kcal, prot: m.prot, portion: mealPortion, source: mealSource });
+      me().meals.push({ id, name, kcal: m.kcal, prot: m.prot, portion: mealPortion, source: mealSource });
       addHistory("meal", "Logged: " + name + " (" + m.kcal + " kcal, " + m.prot + "g protein, " + mealSource + ")", id);
       saveState();
       closeModal("mealModal");
@@ -1264,30 +1731,66 @@
     }
 
     function deleteMeal(id) {
-      state.meals = state.meals.filter(m => m.id !== id);
+      if (rolledOver()) return;
+      me().meals = me().meals.filter(m => m.id !== id);
       removeHistory(id);
       saveState();
       renderAll();
-      showToast("Entry removed");
+      showToast("Meal removed");
     }
 
-    /* Weight and reset */
+    function dropMeals() {
+      me().meals.forEach(m => removeHistory(m.id));
+      me().meals = [];
+    }
+
+    function clearMeals() {
+      closeModal("resetModal");
+      if (rolledOver()) return;
+      dropMeals();
+      saveState();
+      renderAll();
+      showToast("Today's meals were cleared");
+    }
+
+    function resetTodayLogs() {
+      closeModal("resetModal");
+      if (rolledOver()) return;
+      const p = me();
+      allQuests(p).forEach(q => setQuestDone(q, false));
+      p.boards.carried = [];
+      MODES.forEach(mode => {
+        syncWorkout(mode);
+        // Rebuild so a tier change made after today's workout takes effect.
+        redrawBoard(mode, false);
+      });
+      dropMeals();
+      saveState();
+      renderAll();
+      showToast("Today was reset for " + myName());
+    }
+
+    /* Weight and targets */
+
+    function validWeight(w) { return w >= 80 && w <= 700; }
+    function round1(n) { return Math.round(n * 10) / 10; }
 
     function openWeightModal() {
-      byId("weightInput").value = state.weight;
+      byId("weightModalTitle").textContent = "Log Weight for " + myName();
+      byId("weightInput").value = me().weight === null ? "" : me().weight;
       byId("weightError").textContent = "";
       openModal("weightModal");
     }
 
     function saveWeight(event) {
-      if (event) event.preventDefault();
-      const w = Math.round(num(byId("weightInput").value, 0) * 10) / 10;
-      if (w < 80 || w > 700) {
+      event.preventDefault();
+      const w = round1(num(byId("weightInput").value, 0));
+      if (!validWeight(w)) {
         byId("weightError").textContent = "Enter a weight between 80 and 700 lbs.";
         return;
       }
       rollDay();
-      state.weight = w;
+      me().weight = w;
       addHistory("weight", "Weight check-in: " + w + " lbs");
       saveState();
       closeModal("weightModal");
@@ -1295,26 +1798,50 @@
       showToast("Weight saved: " + w + " lbs");
     }
 
-    function resetTodayLogs() {
-      rollDay();
-      state.quests.forEach(q => setQuestDone(q, false));
-      state.meals.forEach(m => removeHistory(m.id));
-      state.meals = [];
+    const TARGET_FIELDS = [
+      ["setStrengthKcal", "strength", "kcal"], ["setStrengthProt", "strength", "prot"],
+      ["setConditioningKcal", "conditioning", "kcal"], ["setConditioningProt", "conditioning", "prot"]
+    ];
+
+    function openSettings() {
+      byId("settingsTitle").textContent = "Daily targets for " + myName();
+      TARGET_FIELDS.forEach(([id, mode, key]) => { byId(id).value = me().targets[mode][key]; });
+      byId("setGoal").value = me().goalWeight === null ? "" : me().goalWeight;
+      byId("settingsError").textContent = "";
+      openModal("settingsModal");
+    }
+
+    function saveSettings(event) {
+      event.preventDefault();
+      const values = TARGET_FIELDS.map(([id]) => Math.round(num(byId(id).value, 0)));
+      const goal = byId("setGoal").value === "" ? null : round1(num(byId("setGoal").value, 0));
+      let error = "";
+      TARGET_FIELDS.forEach(([, , key], i) => {
+        if (key === "kcal" && (values[i] < 1200 || values[i] > 6000)) error = "Enter calories between 1200 and 6000.";
+        else if (key === "prot" && (values[i] < 20 || values[i] > 400)) error = error || "Enter protein between 20 and 400 grams.";
+      });
+      if (!error && goal !== null && !validWeight(goal)) error = "Enter a goal weight between 80 and 700 lbs, or leave it blank.";
+      byId("settingsError").textContent = error;
+      if (error) return;
+      TARGET_FIELDS.forEach(([, mode, key], i) => { me().targets[mode][key] = values[i]; });
+      me().goalWeight = goal;
+      me().targetsSet = true;
       saveState();
-      closeModal("resetModal");
+      closeModal("settingsModal");
       renderAll();
-      showToast("Today's logs were reset");
+      showToast("Targets saved for " + myName());
     }
 
     /* Modals and navigation */
 
     function setPageInert(on) {
-      document.querySelectorAll(".hud, main, .bottom-nav").forEach(el => { el.inert = on; });
+      document.querySelectorAll(".top, main, .bottom-nav").forEach(el => { el.inert = on; });
       document.body.classList.toggle("modal-open", on);
     }
 
     function openModal(id) {
       returnFocusEl = document.activeElement;
+      if (id === "resetModal") byId("resetTitle").textContent = "Reset today for " + myName() + "?";
       byId("toast").textContent = "";
       byId(id).classList.add("open");
       setPageInert(true);
@@ -1329,14 +1856,11 @@
       if (returnFocusEl && returnFocusEl.isConnected) returnFocusEl.focus({ preventScroll: true });
     }
 
-    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-      backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(backdrop.id); });
-    });
-
-    document.addEventListener("keydown", e => {
-      const open = document.querySelector(".modal-backdrop.open");
-      if (e.key === "Escape" && open) closeModal(open.id);
-    });
+    // Dismissing the level up sheet counts as staying at the current tier.
+    function dismissModal(id) {
+      if (id === "levelModal") declineLevelUp();
+      else closeModal(id);
+    }
 
     function switchTab(tab) {
       document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === "tab-" + tab));
@@ -1351,122 +1875,209 @@
 
     /* Rendering */
 
-    function renderHUD() {
-      const isCond = state.dayMode === "conditioning";
-      document.body.classList.toggle("mode-conditioning", isCond);
-      [["btnModeStrength", !isCond], ["btnModeConditioning", isCond]].forEach(([id, on]) => {
-        byId(id).classList.toggle("active", on);
-        byId(id).setAttribute("aria-pressed", on);
-      });
-
-      byId("questPanelTitle").textContent = DAY_MODES[state.dayMode].label + " Quests";
-
-      const info = getLevelInfo(state.xp);
-      byId("hudLevelTitle").textContent = "Lvl " + info.level + " - " + info.title;
-      byId("hudXpText").textContent = info.inLevel + " / 100 XP";
-      byId("hudWeightText").textContent = state.weight + " lbs (Goal: " + state.goalWeight + ")";
-      byId("xpBarFill").style.width = info.inLevel + "%";
-
-      const rem = DAY_MODES[state.dayMode].kcalTarget - totals().kcal;
-      byId("hudRemainingBtn").textContent = rem >= 0 ? rem + " kcal left" : -rem + " kcal over";
-      byId("hudRemainingBtn").classList.toggle("over", rem < 0);
+    function pips(mode) {
+      const t = me().tiers[mode];
+      const filled = t.level === MAX_TIER ? WORKOUTS_PER_TIER : Math.min(WORKOUTS_PER_TIER, tierCount(mode));
+      return Array.from({ length: WORKOUTS_PER_TIER }, (_, i) => `<i class="${i < filled ? "on" : ""}"></i>`).join("");
     }
 
-    function renderQuests() {
-      byId("questList").innerHTML = state.quests.map(q => {
-        const id = esc(q.id);
-        const progress = q.baseId === "q_protein_anchor"
-          ? " | " + totals().prot + "g of " + DAY_MODES[state.dayMode].proteinTarget + "g logged" : "";
-        return `
-        <div class="quest-card ${q.done ? "completed" : ""}">
+    function tierText(mode) {
+      const level = me().tiers[mode].level;
+      if (level === MAX_TIER) return "Top tier reached";
+      const n = tierCount(mode);
+      return n >= WORKOUTS_PER_TIER ? "Ready for Tier " + (level + 1) : n + " of " + WORKOUTS_PER_TIER + " workouts toward Tier " + (level + 1);
+    }
+
+    function renderTop() {
+      const p = me();
+      document.body.dataset.profile = state.active;
+      document.querySelectorAll("[data-profile-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.profileBtn === state.active));
+      document.querySelectorAll("#modeToggle button").forEach(b => {
+        const t = p.targets[b.dataset.mode];
+        b.setAttribute("aria-pressed", b.dataset.mode === p.mode);
+        b.querySelector("small").textContent = t.kcal + " kcal, " + t.prot + "g";
+      });
+
+      const level = Math.floor(p.xp / 100) + 1;
+      const rem = p.targets[p.mode].kcal - totals(p).kcal;
+      byId("heroLevel").textContent = "Level " + level;
+      byId("heroTitle").textContent = TITLES.filter(t => level >= t.level).pop().name;
+      byId("heroXp").textContent = Math.floor(p.xp % 100) + " / 100 XP";
+      byId("xpBar").style.width = (p.xp % 100) + "%";
+      byId("heroWeight").textContent = p.weight === null ? "No weight logged"
+        : p.weight + " lbs" + (p.goalWeight === null ? "" : ", goal " + p.goalWeight);
+      byId("heroKcal").innerHTML = "<strong>" + Math.abs(rem) + "</strong><span class='muted'>" + (rem >= 0 ? "kcal left" : "kcal over") + "</span>";
+      byId("heroKcal").classList.toggle("over", rem < 0);
+    }
+
+    function renderDuo() {
+      const from = weekStart();
+      const week = {};
+      PROFILE_IDS.forEach(id => { week[id] = state.profiles[id].workouts.filter(w => w.day >= from); });
+      const both = PROFILE_IDS.flatMap(id => week[id]);
+      const minutes = both.reduce((t, w) => t + w.min, 0);
+      byId("duoStrip").innerHTML =
+        "<div><div class='duo-main'>" + plural(both.length, "workout") + " together</div><div class='muted'>" + minutes + " min this week</div></div>" +
+        "<div class='duo-split'>" + PROFILE_IDS.map(id =>
+          "<span><i class='dot " + id + "'></i>" + PROFILES[id].name + " " + week[id].length + "</span>").join("") + "</div>";
+    }
+
+    function questCard(q, swappable) {
+      const id = esc(q.id);
+      const p = me();
+      const extra = q.baseId === "q_protein_anchor" && q.slot === "daily"
+        ? totals(p).prot + "g of " + p.targets[p.mode].prot + "g logged" : esc(q.dose);
+      return `
+        <div class="quest ${q.done ? "done" : ""}">
           <div class="quest-top">
             <div>
               <p class="quest-name">${esc(q.name)}</p>
-              <div class="quest-meta">+${q.xp} XP | ${esc(q.attr.toUpperCase())}${progress}</div>
+              <p class="quest-dose num">${extra}</p>
+              <p class="muted num">${q.sec ? "About " + Math.max(1, Math.round(q.sec / 60)) + " min, " : ""}+${q.xp} XP, ${esc(q.equip)}</p>
             </div>
             <label class="quest-check-wrap">
               <input class="quest-check" type="checkbox" data-quest="${id}" aria-label="Complete: ${esc(q.name)}" ${q.done ? "checked" : ""} />
             </label>
           </div>
-          <div class="tag-row">
-            <span class="tag">${esc(q.equip)}</span>
-            <button type="button" class="explainer-link" data-guide="${esc(q.baseId)}">How to perform?</button>
+          <div class="quest-actions">
+            <button type="button" class="link-btn" data-guide="${id}">How to perform?</button>
+            ${swappable ? `<button type="button" class="link-btn swap" data-swap="${id}" aria-label="Swap ${esc(q.name)}" ${q.done ? "disabled" : ""}>Swap</button>` : ""}
           </div>
         </div>`;
-      }).join("");
     }
 
-    byId("questList").addEventListener("change", e => {
-      if (e.target.dataset.quest) toggleQuest(e.target.dataset.quest);
-    });
-    byId("questList").addEventListener("click", e => {
-      if (e.target.dataset.guide) openExplainer(e.target.dataset.guide);
-    });
+    function renderQuests() {
+      const p = me();
+      const mode = p.mode;
+      const board = p.boards[mode];
+      const finished = Boolean(todaysWorkout(p, mode));
+      byId("sessionTitle").textContent = MODE_LABEL[mode] + " Quests";
+      byId("sessionTime").textContent = finished ? "Done for today" : "About " + sessionMinutes(mode, board) + " min";
+      byId("tierBtn").textContent = "Tier " + p.tiers[mode].level;
+      byId("tierBtn").setAttribute("aria-label", "Tier " + p.tiers[mode].level + ", change tier");
+      byId("sessionNote").textContent = mode === "strength"
+        ? "Includes a 2 min warm-up: march in place, arm circles, and a few slow squats."
+        : "Move first, then cool down with the breathing quest.";
+      byId("tierPips").innerHTML = pips(mode);
+      byId("tierProgress").textContent = tierText(mode);
+      byId("levelUpBtn").hidden = !canLevelUp(mode);
+      byId("newQuestsBtn").disabled = finished;
+      byId("questList").innerHTML =
+        board.map(q => questCard(q, true)).join("") +
+        "<h3 class='section-label'>Daily habit</h3>" + p.boards.daily.map(q => questCard(q, true)).join("") +
+        (p.boards.carried.length ? "<h3 class='section-label'>Finished earlier today</h3>" + p.boards.carried.map(q => questCard(q, false)).join("") : "");
+    }
 
     function renderRations() {
-      const cfg = DAY_MODES[state.dayMode];
-      const t = totals();
-      byId("kcalConsumedVal").textContent = t.kcal;
-      byId("kcalTargetLbl").textContent = "of " + cfg.kcalTarget + " kcal";
-      byId("kcalBar").style.width = Math.min(100, (t.kcal / cfg.kcalTarget) * 100) + "%";
-      byId("protConsumedVal").textContent = t.prot + "g";
-      byId("protTargetLbl").textContent = "of " + cfg.proteinTarget + "g protein";
-      byId("protBar").style.width = Math.min(100, (t.prot / cfg.proteinTarget) * 100) + "%";
+      const p = me();
+      const target = p.targets[p.mode];
+      const t = totals(p);
+      byId("kcalVal").textContent = t.kcal;
+      byId("kcalLbl").textContent = "of " + target.kcal + " kcal";
+      byId("kcalBar").style.width = Math.min(100, (t.kcal / target.kcal) * 100) + "%";
+      byId("protVal").textContent = t.prot + "g";
+      byId("protLbl").textContent = "of " + target.prot + "g protein";
+      byId("protBar").style.width = Math.min(100, (t.prot / target.prot) * 100) + "%";
+      byId("estimateNote").hidden = p.targetsSet;
 
-      byId("mealList").innerHTML = state.meals.map(m => `
-        <div class="meal-item">
+      byId("mealList").innerHTML = p.meals.map(m => `
+        <div class="item">
           <div>
-            <div class="meal-title">${esc(m.name)}</div>
-            <div class="meal-sub">${m.kcal} kcal | ${m.prot}g protein | ${m.portion}x | ${esc(m.source)}</div>
+            <div class="item-title">${esc(m.name)}</div>
+            <div class="muted num">${m.kcal} kcal, ${m.prot}g protein, ${m.portion}x, ${esc(m.source)}</div>
           </div>
-          <button type="button" class="btn btn-danger btn-delete" aria-label="Delete ${esc(m.name)}" onclick="deleteMeal(${m.id})">X</button>
-        </div>
-      `).join("") || "<div class='meal-sub'>No rations logged today.</div>";
+          <button type="button" class="btn btn-danger btn-delete" aria-label="Delete ${esc(m.name)}" data-meal="${m.id}">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+          </button>
+        </div>`).join("") || "<p class='muted'>No meals logged today.</p>";
     }
 
     function renderStats() {
+      const p = me();
+      byId("tierLines").innerHTML = MODES.map(mode => `
+        <button type="button" class="tier-line" data-tier-mode="${mode}">
+          <div class="row"><strong>${MODE_LABEL[mode]}</strong><span>Tier ${p.tiers[mode].level}</span></div>
+          <div class="muted num">${tierText(mode)}</div>
+          <div class="pips" aria-hidden="true">${pips(mode)}</div>
+        </button>`).join("");
+
       const circ = 2 * Math.PI * 30;
       byId("ringsGrid").innerHTML = ATTRS.map(key => {
-        const val = state.attrs[key];
+        const val = p.attrs[key];
         const level = Math.floor(val + 1e-9);
         const frac = Math.max(0, val - level);
         return `
-          <div class="ring-card">
+          <div class="tile ring-card">
             <svg class="ring-svg" viewBox="0 0 80 80" aria-hidden="true">
               <circle class="ring-bg" cx="40" cy="40" r="30"></circle>
               <circle class="ring-fg" cx="40" cy="40" r="30" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - frac)}"></circle>
               <text class="ring-num" x="40" y="40">${level}</text>
             </svg>
             <div class="ring-label">${key[0].toUpperCase() + key.slice(1)}</div>
-            <div class="ring-val">Lvl ${level} | ${Math.round(frac * 100)}% to next</div>
+            <div class="muted num">Level ${level}, ${Math.round(frac * 100)}% to next</div>
           </div>`;
       }).join("");
 
-      const rem = Math.round((state.weight - state.goalWeight) * 10) / 10;
-      byId("weightSummaryText").textContent =
-        "Current: " + state.weight + " lbs | Goal: " + state.goalWeight + " lbs | " +
-        (rem > 0 ? "Remaining: " + rem + " lbs" : "Goal reached");
+      const gap = p.weight === null || p.goalWeight === null ? null : round1(Math.abs(p.weight - p.goalWeight));
+      byId("weightTiles").innerHTML = [["Current", p.weight], ["Goal", p.goalWeight], ["Lbs from goal", gap]].map(([label, value]) =>
+        `<div class="tile"><div class="tile-val">${value === null ? "Not set" : value}</div><div class="muted">${label}</div></div>`).join("");
     }
 
     function renderChronicle() {
-      byId("chronicleList").innerHTML = state.history.slice(0, 50).map(h => {
+      byId("chronicleList").innerHTML = me().history.slice(0, 50).map(h => {
         const parts = String(h.day || "").split("-").map(Number);
         const date = parts.length === 3 && parts.every(Number.isFinite)
           ? new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
-        const when = h.day === dayKey() && h.ts ? h.ts : [date, h.ts].filter(Boolean).join(", ");
-        return `<div class="meal-item"><div class="meal-sub"><strong>${esc(when)}</strong> - ${esc(h.text)}</div></div>`;
-      }).join("") || "<div class='meal-sub'>No entries yet. Complete a quest or log a meal.</div>";
+        const when = h.day === dayKey() && h.ts ? h.ts : date;
+        return `<div class="item"><div>${esc(h.text)}</div><time class="num">${esc(when)}</time></div>`;
+      }).join("") || "<p class='muted'>No entries yet. Complete a quest or log a meal.</p>";
     }
 
     function renderAll() {
-      renderHUD();
+      renderTop();
+      renderDuo();
       renderQuests();
       renderRations();
       renderStats();
       renderChronicle();
     }
 
-    /* Startup and day changes */
+    /* Events */
+
+    document.querySelectorAll("[data-profile-btn]").forEach(b => b.addEventListener("click", () => setProfile(b.dataset.profileBtn)));
+    document.querySelectorAll("#modeToggle button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    byId("tierBtn").addEventListener("click", () => openTierModal(me().mode));
+
+    byId("questList").addEventListener("change", e => {
+      if (e.target.dataset.quest) toggleQuest(e.target.dataset.quest);
+    });
+    byId("questList").addEventListener("click", e => {
+      if (e.target.dataset.guide) openExplainer(e.target.dataset.guide);
+      else if (e.target.dataset.swap) swapQuest(e.target.dataset.swap);
+    });
+    byId("mealList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-meal]");
+      if (btn) deleteMeal(Number(btn.dataset.meal));
+    });
+    byId("tierLines").addEventListener("click", e => {
+      const btn = e.target.closest("[data-tier-mode]");
+      if (btn) openTierModal(btn.dataset.tierMode);
+    });
+    byId("tierOptions").addEventListener("click", e => {
+      const btn = e.target.closest("[data-tier]");
+      if (!btn) return;
+      closeModal("tierModal");
+      setTier(tierModalMode, Number(btn.dataset.tier));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => { if (e.target === backdrop) dismissModal(backdrop.id); });
+    });
+    document.addEventListener("keydown", e => {
+      const open = document.querySelector(".modal-backdrop.open");
+      if (e.key === "Escape" && open) dismissModal(open.id);
+    });
 
     function checkDay() {
       if (!document.hidden && rollDay()) renderAll();
@@ -1477,15 +2088,20 @@
     setInterval(checkDay, 60000);
 
     // Keep a second open tab in step instead of letting it overwrite newer data.
+    // Each tab keeps its own selected person.
     window.addEventListener("storage", e => {
       if (e.key === STORAGE_KEY && e.newValue) {
+        const active = state.active;
         state = loadState();
+        state.active = active;
         renderAll();
       }
     });
 
+    /* Startup */
+
     rollDay();
-    if (!state.quests.length) fillQuests();
+    fillAllBoards();
     saveState();
     renderAll();
   </script>
