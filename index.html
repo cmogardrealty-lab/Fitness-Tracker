@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#0f1216" />
+  <meta name="theme-color" content="#0B0D12" />
   <title>Duo Fitness: Chris and Hannah</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2027'/%3E%3Ccircle cx='12' cy='16' r='6' fill='%2362b6ac'/%3E%3Ccircle cx='21' cy='16' r='6' fill='%23e88f7f' fill-opacity='.9'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0f1216;
-      --card: #1a1f26;
-      --raised: #242a33;
-      --well: #0b0d10;
-      --line: #2e3640;
+      --bg: #0B0D12;
+      --card: #13161F;
+      --raised: #1B1F2B;
+      --sheet: #1B1F2B;
+      --control: #2A3040;
+      --well: #07090D;
+      --line: #2A3040;
       --text: #f3f1ec;
       --muted: #a3acb8;
       --teal: #62b6ac;
@@ -20,13 +22,15 @@
       --green: #7fbf8e;
       --danger: #f0a09a;
       --accent: var(--teal);
-      --on-accent: #0f1216;
+      --on-accent: #0B0D12;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     body[data-profile="hannah"] { --accent: var(--coral); }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    [hidden] { display: none !important; }
 
     html { -webkit-text-size-adjust: 100%; color-scheme: dark; background: var(--bg); }
 
@@ -35,11 +39,30 @@
       font-family: -apple-system, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
       font-size: 15px;
       line-height: 1.4;
-      background: var(--bg);
+      font-variant-numeric: tabular-nums;
+      position: relative;
       color: var(--text);
       min-height: 100vh;
       padding-bottom: calc(96px + var(--safe-bottom));
     }
+
+    /* One glow per profile. Cross-fading opacity is what makes the switch smooth. */
+    body::before,
+    body::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 460px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    body::before { background: radial-gradient(ellipse 90% 100% at 50% 0%, rgba(98, 182, 172, 0.26), transparent 72%); }
+    body::after { background: radial-gradient(ellipse 90% 100% at 50% 0%, rgba(232, 143, 127, 0.26), transparent 72%); }
+    body[data-profile="chris"]::before,
+    body[data-profile="hannah"]::after { opacity: 1; }
 
     body.modal-open { overflow: hidden; }
     h2, h3, h4, p { margin: 0; }
@@ -50,17 +73,9 @@
     .modal-sheet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .muted { color: var(--muted); font-size: 13px; }
-    .num { font-variant-numeric: tabular-nums; }
 
-    /* Sticky header: who is training, and which mode */
-    .top {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 10px;
-    }
+    /* Header: who is training, and which mode. Scrolls with the page. */
+    .top { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0; }
 
     .top-inner { max-width: 572px; margin: 0 auto; }
     .top-row { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -83,6 +98,7 @@
       padding: 4px 8px;
       border-radius: 12px;
       font-weight: 600;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     .segment button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
@@ -137,32 +153,63 @@
     .btn:disabled { opacity: 0.4; cursor: default; }
     .btn-block { width: 100%; margin-top: 16px; }
 
-    .bar { background: var(--well); height: 8px; border-radius: 4px; overflow: hidden; }
+    .bar { background: var(--control); height: 8px; border-radius: 4px; overflow: hidden; }
     .bar > div { height: 100%; width: 0; border-radius: 4px; background: var(--accent); transition: width 0.25s ease; }
 
-    /* Profile summary */
-    .hero-level { font-size: 26px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.15; }
-    .hero-side { text-align: right; flex-shrink: 0; }
-    .hero-kcal { background: none; border: 0; padding: 0; min-height: 44px; text-align: right; }
-    .hero-kcal strong { display: block; font-size: 20px; line-height: 1.15; }
-    .hero-kcal.over strong { color: var(--danger); }
-    .hero-foot { margin-top: 8px; }
+    /* Level summary */
+    .hero { display: flex; align-items: center; gap: 16px; }
+    .hero > div { flex: 1; min-width: 0; }
+    .hero-ring { width: 112px; height: 112px; flex-shrink: 0; }
+    .ring-track { stroke: var(--control); }
+    .ring-accent { stroke: var(--accent); transition: stroke 0.3s ease; }
+    .hero-ring circle, .duo-ring circle { fill: none; }
+    .hero-ring .big { fill: var(--text); font-size: 25px; font-weight: 700; text-anchor: middle; }
+    .hero-ring .small { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+    .hero-status { margin-top: 6px; }
+    .hero-level { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15; }
+    .hero-foot { margin-top: 14px; }
+    .hero-foot .btn { flex: 1; padding: 8px 10px; }
+    .hero-foot .over { color: var(--danger); }
 
     /* Shared strip */
-    .duo { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 12px 16px; }
+    .duo { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; text-align: left; padding: 12px 14px 12px 16px; }
+    .duo-ring { width: 42px; height: 42px; flex-shrink: 0; }
+    .duo-text { flex: 1; min-width: 0; }
     .duo-main { font-weight: 600; }
-    .duo-split { display: flex; gap: 14px; font-size: 13px; }
+    .duo svg.ico { color: var(--muted); flex-shrink: 0; }
+    .duo-split { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--muted); }
     .duo-split span { display: inline-flex; align-items: center; gap: 6px; }
+    .week { display: grid; grid-template-columns: 1fr repeat(7, 30px); gap: 10px 4px; align-items: center; margin-top: 18px; }
+    .week > b { text-align: center; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .week i { width: 24px; height: 24px; border-radius: 50%; margin: auto; background: var(--control); }
+    .week i.rest { background: none; border: 2px solid var(--muted); }
+    .week i.chris { background: var(--teal); }
+    .week i.hannah { background: var(--coral); }
+
+    /* Rest and recover */
+    .rest-panel { text-align: center; padding: 28px 20px 20px; }
+    .rest-panel svg.ico, .empty svg.ico { width: 34px; height: 34px; color: var(--accent); margin-bottom: 8px; }
+    .rest-panel h2 { font-size: 22px; letter-spacing: -0.3px; }
+    .rest-panel p { color: var(--muted); margin: 6px auto 0; max-width: 300px; }
+
+    .empty { text-align: center; padding: 26px 16px; color: var(--muted); }
+    .empty svg.ico { color: var(--muted); }
+    .empty strong { display: block; color: var(--text); }
 
     /* Session and tier */
+    .window { display: flex; gap: 3px; margin: 14px 0 6px; }
+    .window i { height: 12px; min-width: 6px; border-radius: 4px; background: var(--control); transition: background-color 0.3s ease; }
+    .window i.on { background: var(--accent); }
+
+    .water-row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; margin-top: 12px; }
     .session-time { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
-    .pips { display: flex; gap: 5px; margin: 12px 0 6px; }
-    .pips i { flex: 1; height: 6px; border-radius: 3px; background: var(--well); }
+    .pips { display: flex; gap: 5px; }
+    .pips i { flex: 1; height: 6px; border-radius: 3px; background: var(--control); }
     .pips i.on { background: var(--accent); }
 
     /* Quests */
     .quest { background: var(--card); border-radius: 20px; padding: 14px 10px 8px 16px; margin-bottom: 10px; }
-    .quest.done { background: #151a1f; }
+    .quest.done { background: #0F121A; }
     .quest.done .quest-name { color: var(--muted); text-decoration: line-through; }
     .quest-top { display: flex; justify-content: space-between; gap: 8px; }
     .quest-name { font-size: 17px; font-weight: 600; line-height: 1.25; }
@@ -229,7 +276,7 @@
     .ring-card { text-align: center; }
     .ring-svg { width: 78px; height: 78px; }
     .ring-bg, .ring-fg { fill: none; stroke-width: 7; }
-    .ring-bg { stroke: var(--well); }
+    .ring-bg { stroke: var(--control); }
     .ring-fg { stroke: var(--accent); transform: rotate(-90deg); transform-origin: 40px 40px; }
     .ring-num { fill: var(--text); font-weight: 700; font-size: 20px; text-anchor: middle; dominant-baseline: central; }
     .ring-label { font-weight: 600; }
@@ -243,8 +290,10 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #14181d;
-      border-top: 1px solid var(--line);
+      background: rgba(19, 22, 31, 0.78);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      backdrop-filter: blur(20px) saturate(1.4);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
       padding: 0 8px var(--safe-bottom);
       z-index: 60;
     }
@@ -271,7 +320,9 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 9, 0.72);
+      background: rgba(5, 7, 11, 0.6);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -281,7 +332,8 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-sheet {
-      background: var(--card);
+      --raised: var(--control);
+      background: var(--sheet);
       border-radius: 26px 26px 0 0;
       width: 100%;
       max-width: 600px;
@@ -289,11 +341,12 @@
       max-height: 88dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: 10px 18px calc(22px + var(--safe-bottom));
+      padding: 0 18px calc(22px + var(--safe-bottom));
       outline-offset: -2px;
     }
 
-    .modal-sheet::before { content: ""; display: block; width: 38px; height: 5px; border-radius: 3px; background: #46505d; margin: 0 auto 14px; }
+    .handle { height: 32px; display: grid; place-items: center; touch-action: none; cursor: grab; }
+    .handle::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: #566076; }
     .modal-title { font-size: 21px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 6px; }
     .modal-sheet h4 { margin: 16px 0 4px; font-size: 14px; color: var(--accent); }
     .modal-sheet ol { margin: 0; padding-left: 20px; }
@@ -306,7 +359,7 @@
       width: 100%;
       min-height: 48px;
       background: var(--well);
-      border: 1px solid var(--line);
+      border: 1px solid #3A4256;
       color: var(--text);
       padding: 10px 14px;
       border-radius: 14px;
@@ -316,9 +369,11 @@
 
     input::placeholder { color: #7d8794; }
 
-    .chip-btn { background: var(--well); border: 1px solid var(--line); color: var(--muted); min-height: 46px; padding: 6px 4px; border-radius: 14px; font-size: 13px; font-weight: 600; }
+    .chip-btn { background: var(--well); border: 1px solid #3A4256; color: var(--muted); min-height: 46px; padding: 6px 4px; border-radius: 14px; font-size: 13px; font-weight: 600; }
     .chip-btn.active { border-color: var(--accent); color: var(--accent); }
     .preview { background: var(--raised); border-radius: 14px; padding: 12px; text-align: center; font-weight: 600; }
+    .chip-btn:disabled { opacity: 0.35; cursor: default; }
+    .days { grid-template-columns: repeat(5, 1fr); }
     .form-error { color: var(--danger); font-size: 14px; margin-top: 10px; }
     .form-error:empty { display: none; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
@@ -361,8 +416,8 @@
         </button>
       </div>
       <div class="segment" id="modeToggle" role="group" aria-label="Training mode">
-        <button type="button" data-mode="strength">Strength<small class="num"></small></button>
-        <button type="button" data-mode="conditioning">Conditioning<small class="num"></small></button>
+        <button type="button" data-mode="strength">Strength<small></small></button>
+        <button type="button" data-mode="conditioning">Conditioning<small></small></button>
       </div>
     </div>
   </header>
@@ -370,37 +425,74 @@
   <main class="container">
     <section id="tab-quests" class="tab-view active">
       <div class="panel">
-        <div class="row">
+        <div class="hero">
+          <svg class="hero-ring" viewBox="0 0 112 112" role="img" id="heroRing"></svg>
           <div>
             <div class="hero-level" id="heroLevel"></div>
-            <div class="muted" id="heroTitle"></div>
+            <div id="heroRunway"></div>
+            <p class="muted hero-status" id="heroStatus"></p>
           </div>
-          <button type="button" class="hero-kcal num" id="heroKcal" onclick="switchTab('rations')"></button>
         </div>
-        <div class="bar"><div id="xpBar"></div></div>
-        <div class="row hero-foot muted num"><span id="heroXp"></span><span id="heroWeight"></span></div>
-      </div>
-
-      <div class="panel duo num" id="duoStrip" aria-label="Shared stats this week"></div>
-
-      <div class="panel">
-        <div class="row">
-          <div>
-            <h2 class="panel-title" id="sessionTitle"></h2>
-            <div class="session-time num" id="sessionTime"></div>
-          </div>
-          <button type="button" class="btn" id="tierBtn"></button>
-        </div>
-        <p class="muted" id="sessionNote"></p>
-        <div class="pips" id="tierPips" aria-hidden="true"></div>
-        <div class="row">
-          <p class="muted" id="tierProgress"></p>
-          <button type="button" class="btn btn-primary" id="levelUpBtn" onclick="openLevelUp()">Level up</button>
+        <div class="row hero-foot">
+          <button type="button" class="btn" id="heroKcal" onclick="switchTab('rations')"></button>
+          <button type="button" class="btn" id="heroTokens" onclick="openRestModal()"></button>
         </div>
       </div>
 
-      <div id="questList"></div>
-      <button type="button" class="btn" id="newQuestsBtn" style="width:100%" onclick="requestNewQuests()">New Quests</button>
+      <button type="button" class="panel duo" id="duoStrip" onclick="openDuoModal()"></button>
+
+      <div id="questList">
+        <div class="panel" id="easePanel">
+          <h2 class="panel-title">Ease back in?</h2>
+          <p class="muted" style="margin-top:4px">It has been a while. A lower tier for your first sessions back is a smart start, and it is your call.</p>
+          <div id="easeOptions"></div>
+          <button type="button" class="btn btn-block" style="margin-top:8px" onclick="keepTiers()">Keep My Tiers</button>
+        </div>
+
+        <div class="panel rest-panel" id="restPanel">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+          <h2>Rest and recover</h2>
+          <p id="restText"></p>
+          <button type="button" class="btn btn-block" onclick="endRest()">End Rest and Train</button>
+        </div>
+
+        <div id="trainingArea">
+          <div class="panel">
+            <div class="row">
+              <div>
+                <h2 class="panel-title" id="sessionTitle"></h2>
+                <div class="session-time" id="sessionTime"></div>
+              </div>
+              <button type="button" class="btn" id="tierBtn"></button>
+            </div>
+            <div class="window" id="windowBar" aria-hidden="true"></div>
+            <div class="row muted"><span>Workout window</span><span id="windowText"></span></div>
+            <p class="muted" id="sessionNote" style="margin-top:10px"></p>
+          </div>
+          <div id="boardList"></div>
+          <button type="button" class="btn" id="newQuestsBtn" style="width:100%" onclick="requestNewQuests()">New Quests</button>
+        </div>
+
+        <h3 class="section-label">Daily habits</h3>
+        <div id="habitList"></div>
+        <div class="panel" id="waterPanel">
+          <div class="row" style="margin-bottom:10px">
+            <div>
+              <h2 class="quest-name">Water</h2>
+              <p class="muted" id="waterNote"></p>
+            </div>
+            <div class="tile-val" id="waterVal"></div>
+          </div>
+          <div class="bar"><div id="waterBar"></div></div>
+          <div class="water-row">
+            <button type="button" class="btn btn-primary" onclick="addWater(8)">+8 oz</button>
+            <button type="button" class="btn btn-primary" onclick="addWater(16)">+16 oz</button>
+            <button type="button" class="btn" id="waterUndo" onclick="undoWater()">Undo</button>
+            <button type="button" class="btn btn-danger" id="waterReset" onclick="resetWater()">Reset</button>
+          </div>
+        </div>
+        <div id="carriedList"></div>
+      </div>
     </section>
 
     <section id="tab-rations" class="tab-view">
@@ -409,7 +501,7 @@
           <h2 class="panel-title">Rations Ledger</h2>
           <button type="button" class="btn btn-primary" onclick="openMealModal()">Log Meal</button>
         </div>
-        <div class="two num">
+        <div class="two">
           <div class="tile">
             <div class="tile-val" id="kcalVal"></div>
             <div class="muted" id="kcalLbl"></div>
@@ -434,8 +526,9 @@
 
     <section id="tab-stats" class="tab-view">
       <div class="panel">
-        <div class="row"><h2 class="panel-title">Progression</h2></div>
+        <div class="row"><h2 class="panel-title">Progression</h2><span class="muted" id="xpTotal"></span></div>
         <div id="tierLines"></div>
+        <p class="muted" style="margin-top:12px" id="rulesText"></p>
       </div>
       <div class="panel">
         <div class="row"><h2 class="panel-title">Attributes</h2></div>
@@ -446,7 +539,7 @@
           <h2 class="panel-title">Weight Check-In</h2>
           <button type="button" class="btn" onclick="openWeightModal()">Log Weight</button>
         </div>
-        <div class="three num" id="weightTiles"></div>
+        <div class="three" id="weightTiles"></div>
       </div>
     </section>
 
@@ -503,7 +596,7 @@
           <button type="button" class="chip-btn" data-src="Restaurant" onclick="setSource('Restaurant')">Restaurant</button>
         </div>
       </div>
-      <div class="preview num" id="mealPreview" aria-live="polite"></div>
+      <div class="preview" id="mealPreview" aria-live="polite"></div>
       <p class="form-error" id="mealError" role="alert"></p>
       <div class="modal-actions">
         <button type="button" class="btn" onclick="closeModal('mealModal')">Cancel</button>
@@ -540,14 +633,24 @@
         <div><label class="field-label" for="setConditioningKcal">Calories</label><input type="number" inputmode="numeric" id="setConditioningKcal" /></div>
         <div><label class="field-label" for="setConditioningProt">Protein (g)</label><input type="number" inputmode="numeric" id="setConditioningProt" /></div>
       </div>
-      <h4>Goal weight</h4>
-      <label class="field-label" for="setGoal">Pounds, optional</label>
-      <input type="number" inputmode="decimal" step="0.1" id="setGoal" />
+      <h4>Water and weight</h4>
+      <div class="two">
+        <div><label class="field-label" for="setWater">Water per day (oz)</label><input type="number" inputmode="numeric" id="setWater" /></div>
+        <div><label class="field-label" for="setGoal">Goal weight (lbs), optional</label><input type="number" inputmode="decimal" step="0.1" id="setGoal" /></div>
+      </div>
       <p class="form-error" id="settingsError" role="alert"></p>
       <div class="modal-actions">
         <button type="button" class="btn" onclick="closeModal('settingsModal')">Cancel</button>
         <button type="submit" class="btn btn-primary">Save Targets</button>
       </div>
+      <h4 style="margin-top:26px">Your data</h4>
+      <p class="muted">Everything is stored in this browser only. Export a file to back it up or to move it to another browser or phone.</p>
+      <div class="modal-actions" style="margin-top:10px">
+        <button type="button" class="btn" onclick="exportData()">Export File</button>
+        <button type="button" class="btn" onclick="byId('importFile').click()">Import File</button>
+      </div>
+      <button type="button" class="btn btn-block" style="margin-top:8px" id="undoImportBtn" onclick="undoImport()">Undo Last Import</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden />
     </form>
   </div>
 
@@ -569,7 +672,7 @@
   <div class="modal-backdrop" id="tierModal">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="tierTitle" tabindex="-1">
       <h3 class="modal-title" id="tierTitle"></h3>
-      <p class="muted">Changing tier restarts the count toward your next level up. Finished quests stay finished.</p>
+      <p class="muted">Tiers set how long and hard each workout is. Your level and runway do not change. Finished quests stay finished.</p>
       <div id="tierOptions"></div>
       <button type="button" class="btn btn-block" onclick="closeModal('tierModal')">Close</button>
     </div>
@@ -579,17 +682,71 @@
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="levelTitle" tabindex="-1">
       <h3 class="modal-title" id="levelTitle"></h3>
       <p id="levelText"></p>
-      <div class="modal-actions">
-        <button type="button" class="btn" id="levelStay" onclick="declineLevelUp()"></button>
-        <button type="button" class="btn btn-primary" id="levelGo" onclick="acceptLevelUp()"></button>
+      <div id="levelOptions"></div>
+      <div class="modal-actions" id="levelActions">
+        <button type="button" class="btn" onclick="closeModal('levelModal')">Keep My Tiers</button>
+        <button type="button" class="btn btn-primary" onclick="applyLevelTiers()">Update Tiers</button>
       </div>
+      <button type="button" class="btn btn-primary btn-block" id="levelDone" onclick="closeModal('levelModal')">Keep Going</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="restModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="restTitle" tabindex="-1">
+      <h3 class="modal-title" id="restTitle">Take rest days</h3>
+      <p class="muted" id="restInfo"></p>
+      <div class="form-group" role="group" aria-labelledby="reasonLbl">
+        <span class="field-label" id="reasonLbl">Reason</span>
+        <div class="three" id="reasonChips">
+          <button type="button" class="chip-btn" data-reason="Recovery" onclick="setReason('Recovery')">Recovery</button>
+          <button type="button" class="chip-btn" data-reason="Illness" onclick="setReason('Illness')">Illness</button>
+          <button type="button" class="chip-btn" data-reason="Travel" onclick="setReason('Travel')">Travel</button>
+        </div>
+      </div>
+      <div class="form-group" role="group" aria-labelledby="daysLbl">
+        <span class="field-label" id="daysLbl">Days, one token each</span>
+        <div class="three days" id="dayChips">
+          <button type="button" class="chip-btn" data-days="1" onclick="setRestDays(1)">1</button>
+          <button type="button" class="chip-btn" data-days="2" onclick="setRestDays(2)">2</button>
+          <button type="button" class="chip-btn" data-days="3" onclick="setRestDays(3)">3</button>
+          <button type="button" class="chip-btn" data-days="4" onclick="setRestDays(4)">4</button>
+          <button type="button" class="chip-btn" data-days="5" onclick="setRestDays(5)">5</button>
+        </div>
+      </div>
+      <div class="preview" id="restPreview" aria-live="polite"></div>
+      <button type="button" class="btn btn-block" style="margin-top:12px" id="cancelRestBtn" onclick="endRest()">Cancel Booked Rest</button>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal('restModal')">Close</button>
+        <button type="button" class="btn btn-primary" id="restGo" onclick="startRest()">Use Tokens</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="duoModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="duoTitle" tabindex="-1">
+      <h3 class="modal-title" id="duoTitle">Duo Crew this week</h3>
+      <p class="muted" id="duoSummary"></p>
+      <div class="week" id="duoWeek"></div>
+      <p class="muted" style="margin-top:16px">A filled circle is a workout day. An outlined circle is a rest day.</p>
+      <button type="button" class="btn btn-block" onclick="closeModal('duoModal')">Close</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="importTitle" tabindex="-1">
+      <h3 class="modal-title" id="importTitle">Import this file?</h3>
+      <p class="muted" id="importText"></p>
+      <button type="button" class="btn btn-block" onclick="applyImport(['chris', 'hannah'])">Replace Both Profiles</button>
+      <button type="button" class="btn btn-block" style="margin-top:8px" onclick="applyImport(['chris'])">Replace Chris Only</button>
+      <button type="button" class="btn btn-block" style="margin-top:8px" onclick="applyImport(['hannah'])">Replace Hannah Only</button>
+      <button type="button" class="btn btn-block" style="margin-top:8px" onclick="closeModal('importModal')">Cancel</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="resetModal">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle" tabindex="-1">
       <h3 class="modal-title" id="resetTitle"></h3>
-      <p class="muted">Resetting the day removes today's meals and workouts, unchecks today's quests, and takes back the XP they earned. Weight check-ins, earlier days, and the other profile stay as they are.</p>
+      <p class="muted">Resetting the day removes today's meals, water, and workouts, unchecks today's quests, and takes back the XP they earned. Weight check-ins, earlier days, and the other profile stay as they are.</p>
       <button type="button" class="btn btn-block" onclick="clearMeals()">Clear Meals Only</button>
       <button type="button" class="btn btn-danger btn-block" style="margin-top:8px" onclick="resetTodayLogs()">Reset Whole Day</button>
       <button type="button" class="btn btn-block" style="margin-top:8px" onclick="closeModal('resetModal')">Cancel</button>
@@ -600,7 +757,10 @@
 
   <script>
     const STORAGE_KEY = "duo_fitness_state";
+    const STATE_VERSION = 3;
+    const IMPORT_UNDO_KEY = "duo_fitness_state_before_import";
     // Keys from the two solo versions. Read once to fill Chris's profile, never modified.
+    // kcd_fitness_state_backup is never read or written here either.
     const SOLO_KEY = "kcd_fitness_state";
     const LEGACY_KEY = "bohemian_ledger_state_v1";
 
@@ -611,32 +771,42 @@
     // Hannah's targets are placeholders until she saves her own, so targetsSet starts false.
     const PROFILES = {
       chris: {
-        name: "Chris", weight: 240, goalWeight: 190, targetsSet: true,
+        name: "Chris", weight: 240, goalWeight: 190, targetsSet: true, waterTarget: 80,
         tiers: { strength: 2, conditioning: 1 },
         targets: { strength: { kcal: 2100, prot: 170 }, conditioning: { kcal: 2350, prot: 180 } }
       },
       hannah: {
-        name: "Hannah", weight: null, goalWeight: null, targetsSet: false,
+        name: "Hannah", weight: null, goalWeight: null, targetsSet: false, waterTarget: 64,
         tiers: { strength: 1, conditioning: 1 },
         targets: { strength: { kcal: 1800, prot: 110 }, conditioning: { kcal: 1950, prot: 115 } }
       }
     };
 
     const MAX_TIER = 4;
-    const WORKOUTS_PER_TIER = 5;
+    const MAX_LEVEL = 4;
+
+    // Runway rules. An active day is a day with at least one finished workout.
+    const RUNWAY_DAYS = 30;
+    const GRACE_DAYS = 2;
+    // Where the runway restarts after a level drop, so coming back is not a full month of work.
+    const DROP_RUNWAY = 15;
+    const LONG_BREAK_DAYS = 7;
+    const START_TOKENS = 3;
+    const MAX_TOKENS = 5;
+    const DAYS_PER_TOKEN = 5;
 
     const TIER_INFO = {
       strength: [
         { total: "15-20 min", text: "3 sets, lower reps and holds, 45 sec rest" },
-        { total: "25-30 min", text: "3 to 4 sets, moderate reps and holds, 45 to 60 sec rest" },
-        { total: "30-40 min", text: "4 sets, higher reps and holds, 45 to 60 sec rest" },
-        { total: "40+ min", text: "4 to 5 sets, a sixth drill, 30 to 40 sec rest" }
+        { total: "About 27 min", text: "3 to 4 sets, moderate reps and holds, 45 to 60 sec rest" },
+        { total: "33-40 min", text: "4 sets, higher reps and holds, 45 to 60 sec rest" },
+        { total: "42-45 min", text: "4 to 5 sets, a sixth drill, 30 to 40 sec rest" }
       ],
       conditioning: [
         { total: "15-20 min", text: "Easy, low-impact walk at a pace where you can chat" },
-        { total: "25-30 min", text: "Steady walk or light intervals" },
-        { total: "30-40 min", text: "Brisk Zone 2 walk, or boxing and stair bursts" },
-        { total: "40+ min", text: "Full volume, with shorter rest between bursts" }
+        { total: "About 27 min", text: "Steady walk or light intervals" },
+        { total: "33-40 min", text: "Brisk Zone 2 walk, or boxing and stair bursts" },
+        { total: "42-45 min", text: "Full volume, with shorter rest between bursts" }
       ]
     };
 
@@ -1087,14 +1257,7 @@
       }
     ];
 
-    const TITLES = [
-      { level: 1, name: "Fresh Start" },
-      { level: 5, name: "Regular" },
-      { level: 15, name: "Contender" },
-      { level: 35, name: "Headliner" },
-      { level: 70, name: "Heavyweight" },
-      { level: 120, name: "Local Legend" }
-    ];
+    const LEVEL_NAMES = ["Fresh Start", "Regular", "Contender", "Headliner"];
 
     const ATTRS = ["vitality", "strength", "warfare", "nourishment"];
     const ATTR_STEP = 0.25;
@@ -1107,6 +1270,9 @@
     let mealPortion = 1;
     let mealSource = "Home";
     let tierModalMode = "strength";
+    let restReason = "Recovery";
+    let restDays = 1;
+    let pendingImport = null;
     let state = loadState();
 
     /* Helpers */
@@ -1133,6 +1299,21 @@
       const d = date || new Date();
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
+
+    function isDay(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v); }
+
+    function toDate(day) {
+      const [y, m, d] = day.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(day, n) {
+      const d = toDate(day);
+      d.setDate(d.getDate() + n);
+      return dayKey(d);
+    }
+
+    function niceDay(day) { return toDate(day).toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
 
     // Weeks run Monday to Sunday.
     function weekStart() {
@@ -1191,6 +1372,12 @@
 
     /* Persistence */
 
+    // Progress through the end of yesterday. Today is layered on top by liveRun, so
+    // unchecking a quest never has to unwind a level change.
+    function defaultRun() {
+      return { level: 1, days: 0, missed: 0, dropped: false, activeDays: 0, tokens: START_TOKENS };
+    }
+
     function defaultProfile(id) {
       const d = PROFILES[id];
       return {
@@ -1201,12 +1388,16 @@
         goalWeight: d.goalWeight,
         targets: JSON.parse(JSON.stringify(d.targets)),
         targetsSet: d.targetsSet,
-        // since: only workouts logged after this id count toward the next tier.
-        // promptAt: the count at which the level up sheet opens next.
+        // since: only workouts logged after this id count as done at the current tier.
         tiers: {
-          strength: { level: d.tiers.strength, since: 0, promptAt: WORKOUTS_PER_TIER },
-          conditioning: { level: d.tiers.conditioning, since: 0, promptAt: WORKOUTS_PER_TIER }
+          strength: { level: d.tiers.strength, since: 0 },
+          conditioning: { level: d.tiers.conditioning, since: 0 }
         },
+        run: defaultRun(),
+        rests: [],
+        easePrompt: false,
+        waterTarget: d.waterTarget,
+        water: [],
         attrs: { vitality: 1, strength: 1, warfare: 1, nourishment: 1 },
         boards: { strength: [], conditioning: [], daily: [], carried: [] },
         recent: [],
@@ -1233,7 +1424,7 @@
     function normalizeProfile(input, id) {
       const raw = input && typeof input === "object" ? input : {};
       const p = defaultProfile(id);
-      if (typeof raw.day === "string") p.day = raw.day;
+      if (isDay(raw.day)) p.day = raw.day;
       if (MODES.includes(raw.mode)) p.mode = raw.mode;
       p.xp = Math.max(0, num(raw.xp, 0));
       if (raw.weight !== undefined) p.weight = num(raw.weight, p.weight);
@@ -1248,8 +1439,7 @@
         const r = tiers[mode] || {};
         p.tiers[mode] = {
           level: Math.min(MAX_TIER, Math.max(1, Math.round(num(r.level, p.tiers[mode].level)))),
-          since: num(r.since, 0),
-          promptAt: num(r.promptAt, WORKOUTS_PER_TIER)
+          since: num(r.since, 0)
         };
       });
       const attrs = raw.attrs || {};
@@ -1270,6 +1460,27 @@
       }));
       p.meals = cleanMeals(raw.meals);
       p.history = list(raw.history);
+      p.waterTarget = Math.max(1, num(raw.waterTarget, p.waterTarget));
+      p.water = Array.isArray(raw.water) ? raw.water.map(n => num(n, 0)).filter(n => n > 0) : [];
+      p.rests = list(raw.rests).filter(r => isDay(r.day)).map(r => ({ day: r.day, reason: String(r.reason || "Recovery") }));
+      p.easePrompt = Boolean(raw.easePrompt);
+      const whole = (v, lo, hi, d) => Math.min(hi, Math.max(lo, Math.round(num(v, d))));
+      if (raw.run && typeof raw.run === "object") {
+        const r = raw.run;
+        p.run = {
+          level: whole(r.level, 1, MAX_LEVEL, 1),
+          days: whole(r.days, 0, RUNWAY_DAYS, 0),
+          missed: whole(r.missed, 0, 9999, 0),
+          dropped: Boolean(r.dropped),
+          activeDays: whole(r.activeDays, 0, 99999, 0),
+          tokens: whole(r.tokens, 0, MAX_TOKENS, START_TOKENS)
+        };
+      } else {
+        // Saves from before runways: credit the workout days already logged.
+        const first = p.workouts.map(w => w.day).filter(isDay).sort()[0];
+        if (first) closeDays(p, first, p.day);
+        p.easePrompt = false;
+      }
       return p;
     }
 
@@ -1294,6 +1505,8 @@
         p.meals = p.meals.filter(m => dayKey(new Date(m.id)) === p.day);
         done = done.filter(q => dayKey(new Date(num(String(q.id).split("_").slice(-2)[0], 0))) === p.day);
       }
+      // Same for a stray older meal. Ids below 1e12 are not timestamps, so trust those.
+      p.meals = p.meals.filter(m => m.id < 1e12 || dayKey(new Date(m.id)) === p.day);
       p.boards.carried = normalizeProfile({
         boards: { carried: done.map(q => Object.assign({}, q, { slot: "carried", dose: "Finished before the update", sec: 0 })) }
       }, "chris").boards.carried;
@@ -1334,23 +1547,34 @@
       }
     }
 
+    function readState(saved) {
+      return {
+        version: STATE_VERSION,
+        active: PROFILE_IDS.includes(saved.active) ? saved.active : "chris",
+        profiles: {
+          chris: normalizeProfile(saved.profiles.chris, "chris"),
+          hannah: normalizeProfile(saved.profiles.hannah, "hannah")
+        }
+      };
+    }
+
     function loadState() {
       const saved = readKey(STORAGE_KEY);
       if (saved && saved.profiles) {
-        return {
-          active: PROFILE_IDS.includes(saved.active) ? saved.active : "chris",
-          profiles: {
-            chris: normalizeProfile(saved.profiles.chris, "chris"),
-            hannah: normalizeProfile(saved.profiles.hannah, "hannah")
-          }
-        };
+        if (saved.version !== STATE_VERSION) {
+          // One untouched copy from before this version, in case the upgrade ever needs undoing.
+          try {
+            if (!localStorage.getItem(STORAGE_KEY + "_v2")) localStorage.setItem(STORAGE_KEY + "_v2", localStorage.getItem(STORAGE_KEY));
+          } catch (e) {}
+        }
+        return readState(saved);
       }
       try {
         // Keep a copy of unreadable data instead of silently overwriting it.
         const broken = localStorage.getItem(STORAGE_KEY);
         if (broken) localStorage.setItem(STORAGE_KEY + "_backup", broken);
       } catch (e) {}
-      const fresh = { active: "chris", profiles: { chris: defaultProfile("chris"), hannah: defaultProfile("hannah") } };
+      const fresh = { version: STATE_VERSION, active: "chris", profiles: { chris: defaultProfile("chris"), hannah: defaultProfile("hannah") } };
       try {
         const solo = readKey(SOLO_KEY);
         const legacy = solo ? null : readKey(LEGACY_KEY);
@@ -1367,9 +1591,10 @@
       }
     }
 
-    function addHistory(kind, text, ref) {
-      const p = me();
-      p.history.unshift({ day: dayKey(), ts: timeNow(), kind, text, ref });
+    function addHistory(kind, text, ref) { addHistoryTo(me(), dayKey(), timeNow(), kind, text, ref); }
+
+    function addHistoryTo(p, day, ts, kind, text, ref) {
+      p.history.unshift({ day, ts, kind, text, ref });
       p.history = p.history.slice(0, HISTORY_LIMIT);
     }
 
@@ -1379,22 +1604,75 @@
 
     function allQuests(p) { return Object.values(p.boards).flat(); }
 
+    /* Runway: levels, soft decay, and rest days */
+
+    function trainedOn(p, day) { return p.workouts.some(w => w.day === day); }
+    function restOn(p, day) { return p.rests.find(r => r.day === day); }
+
+    // Applies one finished day to a run.
+    function stepRun(run, status) {
+      if (status === "rest") return;
+      if (status === "active") {
+        run.missed = 0;
+        run.dropped = false;
+        run.activeDays += 1;
+        run.days += 1;
+        if (run.days >= RUNWAY_DAYS) {
+          run.days = run.level < MAX_LEVEL ? 0 : RUNWAY_DAYS;
+          run.level = Math.min(MAX_LEVEL, run.level + 1);
+        }
+        return;
+      }
+      run.missed += 1;
+      // After one drop the run holds still until the next workout, however long the break.
+      if (run.missed <= GRACE_DAYS || run.dropped) return;
+      if (run.days > 0) run.days -= 1;
+      else if (run.level > 1) {
+        run.level -= 1;
+        run.days = DROP_RUNWAY;
+        run.dropped = true;
+      }
+    }
+
+    // Settles every day from "from" up to, but not including, "until".
+    function closeDays(p, from, until) {
+      for (let day = from, i = 0; day < until && i < 1500; day = addDays(day, 1), i++) {
+        const active = trainedOn(p, day);
+        const level = p.run.level;
+        stepRun(p.run, active ? "active" : restOn(p, day) ? "rest" : "missed");
+        if (active && p.run.activeDays % DAYS_PER_TOKEN === 0) p.run.tokens = Math.min(MAX_TOKENS, p.run.tokens + 1);
+        if (p.run.level < level) addHistoryTo(p, day, "", "level", "Level eased to " + p.run.level + " after a long break");
+        if (!active && p.run.activeDays && (p.run.level < level || p.run.missed === LONG_BREAK_DAYS)) p.easePrompt = true;
+      }
+    }
+
+    // The run including today, if today already has a workout.
+    function liveRun(p) {
+      const run = Object.assign({}, p.run);
+      if (trainedOn(p, p.day)) stepRun(run, "active");
+      return run;
+    }
+
     // Starts a clean day for both people when the date changes. Returns true if it did.
     function rollDay() {
       const today = dayKey();
       let rolled = false;
       PROFILE_IDS.forEach(id => {
         const p = state.profiles[id];
-        if (p.day === today) return;
+        // Flying west can put the local date one day back. Wait for it to catch up.
+        if (p.day === today || p.day === addDays(today, 1)) return;
         rolled = true;
         const t = totals(p);
         const done = allQuests(p).filter(q => q.done).length;
-        if (p.meals.length || done) {
+        if (p.meals.length || done || p.water.length) {
           p.history.unshift({
             day: p.day, ts: "", kind: "summary",
-            text: "Day closed: " + t.kcal + " kcal, " + t.prot + "g protein, " + plural(done, "quest") + " done"
+            text: "Day closed: " + t.kcal + " kcal, " + t.prot + "g protein, " + waterTotal(p) + " oz water, " + plural(done, "quest") + " done"
           });
         }
+        closeDays(p, p.day, today);
+        p.rests = p.rests.filter(r => r.day >= addDays(today, -30));
+        p.water = [];
         p.recent = allQuests(p).map(q => q.baseId);
         p.day = today;
         p.mode = "strength";
@@ -1450,8 +1728,9 @@
         const options = drillOptions(profileId, slot, tier);
         const fresh = options.filter(d => !avoid.includes(d.id) && !p.recent.includes(d.id));
         const other = options.filter(d => !avoid.includes(d.id));
-        const from = fresh.length ? fresh : other.length ? other : options;
-        const pick = firstTime ? 0 : Math.floor(Math.random() * from.length);
+        const from = fresh.length && slot !== "daily" ? fresh : other.length ? other : options;
+        // The protein target is the standing daily habit, so that row never shuffles.
+        const pick = firstTime || slot === "daily" ? 0 : Math.floor(Math.random() * from.length);
         board.push(makeQuest(from[pick], tier));
       });
       board.sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
@@ -1558,12 +1837,17 @@
       if (!q) return;
       setQuestDone(q, !q.done);
       const mode = MODES.find(m => p.boards[m].includes(q));
+      const levelBefore = liveRun(p).level;
       const finished = mode ? syncWorkout(mode) : null;
       saveState();
       renderAll();
       focusIn("data-quest", id);
-      if (finished && canLevelUp(mode) && tierCount(mode) >= p.tiers[mode].promptAt) {
-        openLevelUp();
+      const level = liveRun(p).level;
+      if (finished && level > levelBefore) {
+        addHistory("level", "Reached Level " + level + ": " + LEVEL_NAMES[level - 1], finished.id);
+        saveState();
+        renderAll();
+        openLevelModal(level);
         return;
       }
       showToast(finished ? MODE_LABEL[mode] + " workout complete" : q.done ? "+" + q.xp + " XP earned" : "Quest reopened");
@@ -1591,14 +1875,10 @@
       return me().workouts.filter(w => w.mode === mode && w.tier === t.level && w.id > t.since).length;
     }
 
-    function canLevelUp(mode) {
-      return me().tiers[mode].level < MAX_TIER && tierCount(mode) >= WORKOUTS_PER_TIER;
-    }
-
     function setTier(mode, level) {
       const p = me();
       if (p.tiers[mode].level === level) return;
-      p.tiers[mode] = { level, since: newId(), promptAt: WORKOUTS_PER_TIER };
+      p.tiers[mode] = { level, since: newId() };
       const doneToday = todaysWorkout(p, mode);
       redrawBoard(mode, false);
       // Dropping from Tier 4 mid-session can leave only finished quests on the board.
@@ -1615,38 +1895,146 @@
       byId("tierTitle").textContent = MODE_LABEL[mode] + " tier for " + myName();
       byId("tierOptions").innerHTML = TIER_INFO[mode].map((t, i) => `
         <button type="button" class="tier-option" data-tier="${i + 1}" aria-pressed="${i + 1 === level}">
-          <div class="row"><strong>Tier ${i + 1}</strong><span class="num">${t.total}</span></div>
+          <div class="row"><strong>Tier ${i + 1}</strong><span>${t.total}</span></div>
           <div class="muted">${t.text}</div>
         </button>`).join("");
       openModal("tierModal");
     }
 
-    function openLevelUp() {
-      const mode = me().mode;
-      const level = me().tiers[mode].level;
-      if (!canLevelUp(mode)) return;
-      const next = TIER_INFO[mode][level];
-      byId("levelTitle").textContent = "Ready for " + MODE_LABEL[mode] + " Tier " + (level + 1) + "?";
-      byId("levelText").textContent =
-        "You finished " + tierCount(mode) + " workouts at Tier " + level + ". Tier " + (level + 1) + " runs " + next.total + ": " +
-        next.text[0].toLowerCase() + next.text.slice(1) + ". You can change tiers any time.";
-      byId("levelStay").textContent = "Stay at Tier " + level;
-      byId("levelGo").textContent = "Go to Tier " + (level + 1);
+    // Shown on a level up. Offers one tier step for each mode that is behind the new level.
+    function openLevelModal(level) {
+      const behind = MODES.filter(mode => me().tiers[mode].level < level);
+      byId("levelTitle").textContent = "Level " + level + " of " + MAX_LEVEL + ": " + LEVEL_NAMES[level - 1];
+      byId("levelText").textContent = "You finished a " + RUNWAY_DAYS + " day runway. " +
+        (behind.length ? "Choose which workouts to step up. You can change tiers any time." : "Your tiers already match this level, so keep your current workouts.");
+      byId("levelOptions").innerHTML = behind.map(mode => {
+        const next = me().tiers[mode].level + 1;
+        return `
+        <button type="button" class="tier-option" data-raise="${mode}" aria-pressed="true">
+          <div class="row"><strong>${MODE_LABEL[mode]} to Tier ${next}</strong><span>${TIER_INFO[mode][next - 1].total}</span></div>
+          <div class="muted">${TIER_INFO[mode][next - 1].text}</div>
+        </button>`;
+      }).join("");
+      byId("levelActions").hidden = !behind.length;
+      byId("levelDone").hidden = behind.length > 0;
       openModal("levelModal");
     }
 
-    function acceptLevelUp() {
+    function applyLevelTiers() {
+      const picks = [...document.querySelectorAll('[data-raise][aria-pressed="true"]')].map(b => b.dataset.raise);
       closeModal("levelModal");
-      const mode = me().mode;
-      setTier(mode, Math.min(MAX_TIER, me().tiers[mode].level + 1));
+      picks.forEach(mode => setTier(mode, Math.min(MAX_TIER, me().tiers[mode].level + 1)));
     }
 
-    // Asks again after five more workouts. The Level up button stays available meanwhile.
-    function declineLevelUp() {
-      const mode = me().mode;
-      me().tiers[mode].promptAt = tierCount(mode) + WORKOUTS_PER_TIER;
+    function keepTiers() {
+      me().easePrompt = false;
       saveState();
-      closeModal("levelModal");
+      renderAll();
+    }
+
+    /* Rest days */
+
+    // First day a new booking would cover: today, unless it is already trained or booked.
+    function nextRestDay() {
+      const p = me();
+      let day = trainedOn(p, p.day) ? addDays(p.day, 1) : p.day;
+      while (restOn(p, day)) day = addDays(day, 1);
+      return day;
+    }
+
+    function openRestModal() {
+      rollDay();
+      const p = me();
+      byId("restInfo").textContent = "You have " + plural(p.run.tokens, "token") + ". Each one freezes your runway for a day, so nothing drains. You earn one every " +
+        DAYS_PER_TOKEN + " active days and can hold " + MAX_TOKENS + ".";
+      byId("cancelRestBtn").hidden = !p.rests.some(r => r.day >= p.day);
+      byId("restGo").disabled = !p.run.tokens;
+      document.querySelectorAll("#dayChips .chip-btn").forEach(b => { b.disabled = Number(b.dataset.days) > p.run.tokens; });
+      setReason("Recovery");
+      setRestDays(1);
+      openModal("restModal");
+    }
+
+    function setReason(reason) {
+      restReason = reason;
+      selectChip("reasonChips", btn => btn.dataset.reason === reason);
+    }
+
+    function setRestDays(n) {
+      restDays = n;
+      selectChip("dayChips", btn => Number(btn.dataset.days) === n && !btn.disabled);
+      const from = nextRestDay();
+      const to = addDays(from, n - 1);
+      byId("restPreview").textContent = !me().run.tokens ? "No tokens left right now"
+        : n === 1 ? "Resting " + niceDay(from) : "Resting " + niceDay(from) + " through " + niceDay(to);
+    }
+
+    function startRest() {
+      closeModal("restModal");
+      if (rolledOver()) return;
+      const p = me();
+      const count = Math.min(restDays, p.run.tokens);
+      const from = nextRestDay();
+      if (!count) return;
+      for (let i = 0; i < count; i++) p.rests.push({ day: nextRestDay(), reason: restReason });
+      p.run.tokens -= count;
+      addHistory("rest", restReason + " rest booked: " + plural(count, "day") + " from " + niceDay(from), "rest_" + from);
+      saveState();
+      renderAll();
+      showToast("Runway frozen for " + plural(count, "day"));
+    }
+
+    // Returns the tokens for today and any later booked days.
+    function endRest() {
+      if (byId("restModal").classList.contains("open")) closeModal("restModal");
+      if (rolledOver()) return;
+      const p = me();
+      const open = p.rests.filter(r => r.day >= p.day);
+      p.rests = p.rests.filter(r => r.day < p.day);
+      p.run.tokens = Math.min(MAX_TOKENS, p.run.tokens + open.length);
+      open.forEach(r => removeHistory("rest_" + r.day));
+      saveState();
+      renderAll();
+      showToast(plural(open.length, "token") + " returned");
+    }
+
+    /* Water */
+
+    function waterTotal(p) { return p.water.reduce((t, n) => t + n, 0); }
+
+    // Keeps one Chronicle entry for the day while the target is met.
+    function syncWater() {
+      const p = me();
+      const ref = "water_" + p.day;
+      const logged = p.history.some(h => h.ref === ref);
+      const reached = waterTotal(p) >= p.waterTarget;
+      if (reached && !logged) addHistory("water", "Water target reached: " + p.waterTarget + " oz", ref);
+      if (!reached && logged) removeHistory(ref);
+      return reached && !logged;
+    }
+
+    function changeWater(edit, message) {
+      edit(me());
+      const justReached = syncWater();
+      saveState();
+      renderAll();
+      showToast(justReached ? "Water target reached" : message);
+    }
+
+    function addWater(oz) {
+      rollDay();
+      changeWater(p => p.water.push(oz), "+" + oz + " oz");
+    }
+
+    function undoWater() {
+      if (rolledOver()) return;
+      const last = me().water[me().water.length - 1];
+      changeWater(p => p.water.pop(), "Removed " + last + " oz");
+    }
+
+    function resetWater() {
+      if (rolledOver()) return;
+      changeWater(p => { p.water = []; }, "Water reset for today");
     }
 
     function openExplainer(id) {
@@ -1678,7 +2066,10 @@
     }
 
     function openMealModal() {
-      ["mealName", "mealBaseKcal", "mealBaseProt"].forEach(id => { byId(id).value = ""; });
+      byId("mealName").value = "";
+      // An editable starting point, so the preview is live as soon as the sheet opens.
+      byId("mealBaseKcal").value = 500;
+      byId("mealBaseProt").value = 30;
       byId("mealModalTitle").textContent = "Log Meal for " + myName();
       setPortion(1);
       setSource("Home");
@@ -1765,6 +2156,8 @@
         redrawBoard(mode, false);
       });
       dropMeals();
+      p.water = [];
+      syncWater();
       saveState();
       renderAll();
       showToast("Today was reset for " + myName());
@@ -1807,7 +2200,9 @@
       byId("settingsTitle").textContent = "Daily targets for " + myName();
       TARGET_FIELDS.forEach(([id, mode, key]) => { byId(id).value = me().targets[mode][key]; });
       byId("setGoal").value = me().goalWeight === null ? "" : me().goalWeight;
+      byId("setWater").value = me().waterTarget;
       byId("settingsError").textContent = "";
+      byId("undoImportBtn").hidden = !readKey(IMPORT_UNDO_KEY);
       openModal("settingsModal");
     }
 
@@ -1815,21 +2210,102 @@
       event.preventDefault();
       const values = TARGET_FIELDS.map(([id]) => Math.round(num(byId(id).value, 0)));
       const goal = byId("setGoal").value === "" ? null : round1(num(byId("setGoal").value, 0));
+      const water = Math.round(num(byId("setWater").value, 0));
       let error = "";
       TARGET_FIELDS.forEach(([, , key], i) => {
         if (key === "kcal" && (values[i] < 1200 || values[i] > 6000)) error = "Enter calories between 1200 and 6000.";
         else if (key === "prot" && (values[i] < 20 || values[i] > 400)) error = error || "Enter protein between 20 and 400 grams.";
       });
       if (!error && goal !== null && !validWeight(goal)) error = "Enter a goal weight between 80 and 700 lbs, or leave it blank.";
+      if (!error && (water < 16 || water > 300)) error = "Enter a water target between 16 and 300 oz.";
       byId("settingsError").textContent = error;
       if (error) return;
+      rollDay();
       TARGET_FIELDS.forEach(([, mode, key], i) => { me().targets[mode][key] = values[i]; });
       me().goalWeight = goal;
+      me().waterTarget = water;
+      syncWater();
       me().targetsSet = true;
       saveState();
       closeModal("settingsModal");
       renderAll();
       showToast("Targets saved for " + myName());
+    }
+
+    /* Export and import */
+
+    async function exportData() {
+      const name = "duo-fitness-" + dayKey() + ".json";
+      const text = JSON.stringify({ app: "duo-fitness", exported: new Date().toISOString(), state }, null, 2);
+      const file = new File([text], name, { type: "application/json" });
+      // On phones the share sheet makes it easy to send the file to another device.
+      if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+          return;
+        } catch (e) {
+          if (e.name === "AbortError") return;
+        }
+      }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      showToast("Exported " + name);
+    }
+
+    function offerImport(text) {
+      let data = null;
+      try { data = JSON.parse(text); } catch (e) {}
+      const isObject = v => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+      const valid = isObject(data) && data.app === "duo-fitness" && isObject(data.state) && isObject(data.state.profiles) &&
+        PROFILE_IDS.every(id => isObject(data.state.profiles[id]));
+      if (!valid) {
+        byId("settingsError").textContent = "That is not a Duo Fitness export file. Nothing was changed.";
+        byId("settingsError").scrollIntoView({ block: "center" });
+        return;
+      }
+      pendingImport = readState(data.state);
+      const date = new Date(data.exported);
+      closeModal("settingsModal");
+      byId("importText").textContent = (isNaN(date) ? "This file" : "Exported " + date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })) +
+        " has " + PROFILE_IDS.map(id => PROFILES[id].name + ": " + plural(pendingImport.profiles[id].workouts.length, "workout")).join(", ") +
+        ". Importing replaces what is in this browser. You can undo it from the targets sheet.";
+      openModal("importModal");
+    }
+
+    function applyImport(ids) {
+      closeModal("importModal");
+      try {
+        localStorage.setItem(IMPORT_UNDO_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Import stopped: no room to save an undo copy.");
+        return;
+      }
+      ids.forEach(id => { state.profiles[id] = pendingImport.profiles[id]; });
+      pendingImport = null;
+      refreshState();
+      showToast("Imported " + ids.map(id => PROFILES[id].name).join(" and "));
+    }
+
+    function undoImport() {
+      const before = readKey(IMPORT_UNDO_KEY);
+      closeModal("settingsModal");
+      if (!before || !before.profiles) return;
+      state = readState(before);
+      try { localStorage.removeItem(IMPORT_UNDO_KEY); } catch (e) {}
+      refreshState();
+      showToast("Last import undone");
+    }
+
+    function refreshState() {
+      rollDay();
+      fillAllBoards();
+      saveState();
+      renderAll();
     }
 
     /* Modals and navigation */
@@ -1856,11 +2332,30 @@
       if (returnFocusEl && returnFocusEl.isConnected) returnFocusEl.focus({ preventScroll: true });
     }
 
-    // Dismissing the level up sheet counts as staying at the current tier.
-    function dismissModal(id) {
-      if (id === "levelModal") declineLevelUp();
-      else closeModal(id);
-    }
+    // Adds the drag handle to every sheet. Pulling it down far enough closes the sheet.
+    document.querySelectorAll(".modal-sheet").forEach(sheet => {
+      const handle = document.createElement("div");
+      handle.className = "handle";
+      sheet.prepend(handle);
+      let startY = null;
+      const pull = e => Math.max(0, e.clientY - startY);
+      handle.addEventListener("pointerdown", e => {
+        startY = e.clientY;
+        handle.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener("pointermove", e => {
+        if (startY !== null) sheet.style.transform = "translateY(" + pull(e) + "px)";
+      });
+      const release = e => {
+        if (startY === null) return;
+        const close = e.type === "pointerup" && pull(e) > 90;
+        startY = null;
+        sheet.style.transform = "";
+        if (close) closeModal(sheet.parentElement.id);
+      };
+      handle.addEventListener("pointerup", release);
+      handle.addEventListener("pointercancel", release);
+    });
 
     function switchTab(tab) {
       document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === "tab-" + tab));
@@ -1876,16 +2371,30 @@
     /* Rendering */
 
     function pips(mode) {
-      const t = me().tiers[mode];
-      const filled = t.level === MAX_TIER ? WORKOUTS_PER_TIER : Math.min(WORKOUTS_PER_TIER, tierCount(mode));
-      return Array.from({ length: WORKOUTS_PER_TIER }, (_, i) => `<i class="${i < filled ? "on" : ""}"></i>`).join("");
+      return Array.from({ length: MAX_TIER }, (_, i) => `<i class="${i < me().tiers[mode].level ? "on" : ""}"></i>`).join("");
     }
 
-    function tierText(mode) {
-      const level = me().tiers[mode].level;
-      if (level === MAX_TIER) return "Top tier reached";
-      const n = tierCount(mode);
-      return n >= WORKOUTS_PER_TIER ? "Ready for Tier " + (level + 1) : n + " of " + WORKOUTS_PER_TIER + " workouts toward Tier " + (level + 1);
+    // An arc on a circle centered at c, as fractions of a full turn from the top.
+    function arc(c, r, width, from, size, cls, color) {
+      const len = 2 * Math.PI * r;
+      return `<circle class="${cls}" cx="${c}" cy="${c}" r="${r}" stroke-width="${width}" ${color ? `stroke="${color}"` : ""}
+        stroke-dasharray="${size * len} ${len}" transform="rotate(${from * 360 - 90} ${c} ${c})"></circle>`;
+    }
+
+    function statusText(p, run) {
+      if (trainedOn(p, p.day)) return "Today counts. Nice work.";
+      if (restOn(p, p.day)) return "Runway frozen while you rest.";
+      const left = GRACE_DAYS - run.missed;
+      if (!run.activeDays) return "Finish any workout to start your runway.";
+      if (run.dropped) return "Holding steady here. One workout gets you moving again.";
+      if (!run.missed) return "Finish any workout to count today.";
+      if (left > 0) return plural(left, "grace day") + " left before your runway drains.";
+      if (left === 0) return "Last day before your runway drains. Train, or use a rest token.";
+      return run.days ? "Your runway is easing back. One workout stops it." : "One workout gets you moving again.";
+    }
+
+    function emptyState(title, text, path) {
+      return `<div class="empty"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><strong>${title}</strong>${text}</div>`;
     }
 
     function renderTop() {
@@ -1898,28 +2407,57 @@
         b.querySelector("small").textContent = t.kcal + " kcal, " + t.prot + "g";
       });
 
-      const level = Math.floor(p.xp / 100) + 1;
+      const run = liveRun(p);
+      const complete = run.level === MAX_LEVEL && run.days === RUNWAY_DAYS;
       const rem = p.targets[p.mode].kcal - totals(p).kcal;
-      byId("heroLevel").textContent = "Level " + level;
-      byId("heroTitle").textContent = TITLES.filter(t => level >= t.level).pop().name;
-      byId("heroXp").textContent = Math.floor(p.xp % 100) + " / 100 XP";
-      byId("xpBar").style.width = (p.xp % 100) + "%";
-      byId("heroWeight").textContent = p.weight === null ? "No weight logged"
-        : p.weight + " lbs" + (p.goalWeight === null ? "" : ", goal " + p.goalWeight);
-      byId("heroKcal").innerHTML = "<strong>" + Math.abs(rem) + "</strong><span class='muted'>" + (rem >= 0 ? "kcal left" : "kcal over") + "</span>";
+      // Outer ring: one segment per level. Inner ring: active days on this runway.
+      let rings = "";
+      for (let i = 0; i < MAX_LEVEL; i++) rings += arc(56, 50, 8, i / 4 + 0.008, 0.234, i < run.level ? "ring-accent" : "ring-track");
+      rings += arc(56, 38, 5, 0, 1, "ring-track") + (run.days ? arc(56, 38, 5, 0, run.days / RUNWAY_DAYS, "ring-accent") : "");
+      byId("heroRing").innerHTML = rings + `<text class="big" x="56" y="61">${run.level}/${MAX_LEVEL}</text><text class="small" x="56" y="76">Level</text>`;
+      byId("heroRing").setAttribute("aria-label", "Level " + run.level + " of " + MAX_LEVEL + ", " + run.days + " of " + RUNWAY_DAYS + " active days");
+      byId("heroLevel").textContent = LEVEL_NAMES[run.level - 1];
+      byId("heroRunway").textContent = complete ? "Full runway complete" : run.days + " of " + RUNWAY_DAYS + " active days";
+      byId("heroStatus").textContent = statusText(p, run);
+      byId("heroKcal").textContent = Math.abs(rem) + (rem >= 0 ? " kcal left" : " kcal over");
       byId("heroKcal").classList.toggle("over", rem < 0);
+      byId("heroTokens").textContent = plural(p.run.tokens, "rest token");
+    }
+
+    function weekStats() {
+      const from = weekStart();
+      const to = addDays(from, 6);
+      const week = {};
+      PROFILE_IDS.forEach(id => { week[id] = state.profiles[id].workouts.filter(w => w.day >= from && w.day <= to); });
+      const all = PROFILE_IDS.flatMap(id => week[id]);
+      return { from, week, count: all.length, minutes: all.reduce((t, w) => t + w.min, 0) };
     }
 
     function renderDuo() {
-      const from = weekStart();
-      const week = {};
-      PROFILE_IDS.forEach(id => { week[id] = state.profiles[id].workouts.filter(w => w.day >= from); });
-      const both = PROFILE_IDS.flatMap(id => week[id]);
-      const minutes = both.reduce((t, w) => t + w.min, 0);
+      const { week, count, minutes } = weekStats();
+      // The ring shows how the week's workouts split between the two of you.
+      const share = count ? week.chris.length / count : 0;
       byId("duoStrip").innerHTML =
-        "<div><div class='duo-main'>" + plural(both.length, "workout") + " together</div><div class='muted'>" + minutes + " min this week</div></div>" +
-        "<div class='duo-split'>" + PROFILE_IDS.map(id =>
-          "<span><i class='dot " + id + "'></i>" + PROFILES[id].name + " " + week[id].length + "</span>").join("") + "</div>";
+        '<svg class="duo-ring" viewBox="0 0 42 42" aria-hidden="true">' + arc(21, 17, 6, 0, 1, "ring-track") +
+        (share ? arc(21, 17, 6, 0, share, "", "var(--teal)") : "") + (count && share < 1 ? arc(21, 17, 6, share, 1 - share, "", "var(--coral)") : "") + "</svg>" +
+        "<span class='duo-text'><span class='duo-main'>Duo Crew: " + plural(count, "workout") + ", " + minutes + " min</span>" +
+        "<span class='duo-split'>" + PROFILE_IDS.map(id =>
+          "<span><i class='dot " + id + "'></i>" + PROFILES[id].name + " " + week[id].length + "</span>").join("") + "<span>this week</span></span></span>" +
+        '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    }
+
+    function openDuoModal() {
+      const { from, week, count, minutes } = weekStats();
+      byId("duoSummary").textContent = niceDay(from) + " through " + niceDay(addDays(from, 6)) + ": " + plural(count, "workout") + " and " + minutes + " min combined.";
+      byId("duoWeek").innerHTML = "<span></span>" + ["M", "T", "W", "T", "F", "S", "S"].map(d => "<b aria-hidden='true'>" + d + "</b>").join("") +
+        PROFILE_IDS.map(id => "<div>" + PROFILES[id].name + "<div class='muted'>" + week[id].reduce((t, w) => t + w.min, 0) + " min</div></div>" +
+          Array.from({ length: 7 }, (_, i) => {
+            const day = addDays(from, i);
+            const p = state.profiles[id];
+            const kind = trainedOn(p, day) ? id : restOn(p, day) ? "rest" : "";
+            return `<i class="${kind}" role="img" aria-label="${niceDay(day)}: ${kind === "rest" ? "rest" : kind ? "workout" : "none"}"></i>`;
+          }).join("")).join("");
+      openModal("duoModal");
     }
 
     function questCard(q, swappable) {
@@ -1932,8 +2470,8 @@
           <div class="quest-top">
             <div>
               <p class="quest-name">${esc(q.name)}</p>
-              <p class="quest-dose num">${extra}</p>
-              <p class="muted num">${q.sec ? "About " + Math.max(1, Math.round(q.sec / 60)) + " min, " : ""}+${q.xp} XP, ${esc(q.equip)}</p>
+              <p class="quest-dose">${extra}</p>
+              <p class="muted">${q.sec ? "About " + Math.max(1, Math.round(q.sec / 60)) + " min, " : ""}+${q.xp} XP, ${esc(q.equip)}</p>
             </div>
             <label class="quest-check-wrap">
               <input class="quest-check" type="checkbox" data-quest="${id}" aria-label="Complete: ${esc(q.name)}" ${q.done ? "checked" : ""} />
@@ -1958,14 +2496,41 @@
       byId("sessionNote").textContent = mode === "strength"
         ? "Includes a 2 min warm-up: march in place, arm circles, and a few slow squats."
         : "Move first, then cool down with the breathing quest.";
-      byId("tierPips").innerHTML = pips(mode);
-      byId("tierProgress").textContent = tierText(mode);
-      byId("levelUpBtn").hidden = !canLevelUp(mode);
+      const resting = trainedOn(p, p.day) ? undefined : restOn(p, p.day);
+      byId("restPanel").hidden = !resting;
+      byId("trainingArea").hidden = Boolean(resting);
+      if (resting) {
+        let last = p.day;
+        while (restOn(p, addDays(last, 1))) last = addDays(last, 1);
+        byId("restText").textContent = resting.reason + (last === p.day ? " day." : " days through " + niceDay(last) + ".") +
+          " Your level and runway are frozen. Drink water, eat well, and come back fresh.";
+      }
+
+      const lowerable = MODES.filter(m => p.tiers[m].level > 1);
+      byId("easePanel").hidden = !p.easePrompt || !lowerable.length || Boolean(resting);
+      byId("easeOptions").innerHTML = lowerable.map(m =>
+        `<button type="button" class="btn btn-primary btn-block" style="margin-top:8px" data-ease="${m}">${MODE_LABEL[m]} to Tier ${p.tiers[m].level - 1}</button>`).join("");
+
+      // One block per timed quest, sized by its minutes. Strength opens with the warm-up,
+      // which fills in once any quest is finished.
+      const anyDone = board.some(q => q.done);
+      const blocks = (mode === "strength" ? [{ sec: WARMUP_SEC, done: anyDone }] : []).concat(board);
+      byId("windowBar").innerHTML = blocks.map(b => `<i class="${b.done ? "on" : ""}" style="flex:${b.sec} 1 0"></i>`).join("");
+      const spent = anyDone ? sessionMinutes(mode, board.filter(q => q.done)) : 0;
+      byId("windowText").textContent = spent + " of " + sessionMinutes(mode, board) + " min";
+
       byId("newQuestsBtn").disabled = finished;
-      byId("questList").innerHTML =
-        board.map(q => questCard(q, true)).join("") +
-        "<h3 class='section-label'>Daily habit</h3>" + p.boards.daily.map(q => questCard(q, true)).join("") +
-        (p.boards.carried.length ? "<h3 class='section-label'>Finished earlier today</h3>" + p.boards.carried.map(q => questCard(q, false)).join("") : "");
+      byId("boardList").innerHTML = board.map(q => questCard(q, true)).join("");
+      byId("habitList").innerHTML = p.boards.daily.map(q => questCard(q, true)).join("");
+      byId("carriedList").innerHTML = p.boards.carried.length
+        ? "<h3 class='section-label'>Finished earlier today</h3>" + p.boards.carried.map(q => questCard(q, false)).join("") : "";
+
+      const oz = waterTotal(p);
+      const left = p.waterTarget - oz;
+      byId("waterVal").textContent = oz + " oz";
+      byId("waterNote").textContent = "of " + p.waterTarget + " oz, " + (left > 0 ? left + " oz to go" : "target reached");
+      byId("waterBar").style.width = Math.min(100, (oz / p.waterTarget) * 100) + "%";
+      byId("waterUndo").disabled = byId("waterReset").disabled = !p.water.length;
     }
 
     function renderRations() {
@@ -1984,22 +2549,26 @@
         <div class="item">
           <div>
             <div class="item-title">${esc(m.name)}</div>
-            <div class="muted num">${m.kcal} kcal, ${m.prot}g protein, ${m.portion}x, ${esc(m.source)}</div>
+            <div class="muted">${m.kcal} kcal, ${m.prot}g protein, ${m.portion}x, ${esc(m.source)}</div>
           </div>
           <button type="button" class="btn btn-danger btn-delete" aria-label="Delete ${esc(m.name)}" data-meal="${m.id}">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
           </button>
-        </div>`).join("") || "<p class='muted'>No meals logged today.</p>";
+        </div>`).join("") || emptyState("No meals yet", "Log your first meal of the day.", "M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 7s1 4 3 4");
     }
 
     function renderStats() {
       const p = me();
       byId("tierLines").innerHTML = MODES.map(mode => `
         <button type="button" class="tier-line" data-tier-mode="${mode}">
-          <div class="row"><strong>${MODE_LABEL[mode]}</strong><span>Tier ${p.tiers[mode].level}</span></div>
-          <div class="muted num">${tierText(mode)}</div>
+          <div class="row"><strong>${MODE_LABEL[mode]}</strong><span>Tier ${p.tiers[mode].level}/${MAX_TIER}</span></div>
+          <div class="muted">${plural(tierCount(mode), "workout")} at this tier, ${TIER_INFO[mode][p.tiers[mode].level - 1].total}</div>
           <div class="pips" aria-hidden="true">${pips(mode)}</div>
         </button>`).join("");
+
+      byId("xpTotal").textContent = p.xp + " XP";
+      byId("rulesText").textContent = "Each level takes " + RUNWAY_DAYS + " active days. You can miss " + GRACE_DAYS +
+        " days in a row for free. After that the runway drains one day at a time, and a break can cost one level at most. Rest tokens freeze it.";
 
       const circ = 2 * Math.PI * 30;
       byId("ringsGrid").innerHTML = ATTRS.map(key => {
@@ -2014,7 +2583,7 @@
               <text class="ring-num" x="40" y="40">${level}</text>
             </svg>
             <div class="ring-label">${key[0].toUpperCase() + key.slice(1)}</div>
-            <div class="muted num">Level ${level}, ${Math.round(frac * 100)}% to next</div>
+            <div class="muted">Level ${level}, ${Math.round(frac * 100)}% to next</div>
           </div>`;
       }).join("");
 
@@ -2029,8 +2598,8 @@
         const date = parts.length === 3 && parts.every(Number.isFinite)
           ? new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
         const when = h.day === dayKey() && h.ts ? h.ts : date;
-        return `<div class="item"><div>${esc(h.text)}</div><time class="num">${esc(when)}</time></div>`;
-      }).join("") || "<p class='muted'>No entries yet. Complete a quest or log a meal.</p>";
+        return `<div class="item"><div>${esc(h.text)}</div><time>${esc(when)}</time></div>`;
+      }).join("") || emptyState("Nothing here yet", "Complete a quest or log a meal to start your story.", "M12 7v5l3 2M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0");
     }
 
     function renderAll() {
@@ -2056,6 +2625,22 @@
       if (e.target.dataset.guide) openExplainer(e.target.dataset.guide);
       else if (e.target.dataset.swap) swapQuest(e.target.dataset.swap);
     });
+    byId("easeOptions").addEventListener("click", e => {
+      const mode = e.target.dataset.ease;
+      if (!mode) return;
+      me().easePrompt = MODES.some(m => m !== mode && me().tiers[m].level > 1);
+      setTier(mode, me().tiers[mode].level - 1);
+    });
+    byId("levelOptions").addEventListener("click", e => {
+      const btn = e.target.closest("[data-raise]");
+      if (btn) btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") !== "true");
+    });
+    byId("importFile").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (file) offerImport(await file.text());
+    });
+    ["mealBaseKcal", "mealBaseProt"].forEach(id => byId(id).addEventListener("focus", e => e.target.select()));
     byId("mealList").addEventListener("click", e => {
       const btn = e.target.closest("[data-meal]");
       if (btn) deleteMeal(Number(btn.dataset.meal));
@@ -2072,11 +2657,11 @@
     });
 
     document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-      backdrop.addEventListener("click", e => { if (e.target === backdrop) dismissModal(backdrop.id); });
+      backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(backdrop.id); });
     });
     document.addEventListener("keydown", e => {
       const open = document.querySelector(".modal-backdrop.open");
-      if (e.key === "Escape" && open) dismissModal(open.id);
+      if (e.key === "Escape" && open) closeModal(open.id);
     });
 
     function checkDay() {
@@ -2100,10 +2685,7 @@
 
     /* Startup */
 
-    rollDay();
-    fillAllBoards();
-    saveState();
-    renderAll();
+    refreshState();
   </script>
 </body>
 </html>
